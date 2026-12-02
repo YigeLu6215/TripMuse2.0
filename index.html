@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TripMuse · AI 市内行程搭子</title>
+  <meta name="description" content="TripMuse 是面向单城市自助游的轻量化 AI 行程助手：双方案并行、风险弱提醒、可拖拽编辑、局部 AI 微调。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B82F6'/%3E%3Cpath d='M16 38c8-14 24-6 32-18' stroke='white' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='38' r='4.5' fill='white'/%3E%3Ccircle cx='48' cy='20' r='5.5' fill='%23F97316'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css?v=26135" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__blob ambient__blob--blue"></span>
+    <span class="ambient__blob ambient__blob--orange"></span>
+    <span class="ambient__grid"></span>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#/home" aria-label="TripMuse 首页">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="9" fill="url(#brandGradient)" />
+            <path d="M8 19.5c4.2-7.4 12.4-3.2 16.5-9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="8" cy="19.5" r="2.4" fill="#fff" />
+            <circle cx="24.5" cy="10" r="2.9" fill="#F97316" />
+            <defs>
+              <linearGradient id="brandGradient" x1="0" y1="0" x2="32" y2="32">
+                <stop stop-color="#3B82F6" />
+                <stop offset="1" stop-color="#2563EB" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>TripMuse</strong>
+          <em>AI 市内行程搭子</em>
+        </span>
+      </a>
+
+      <nav class="nav" aria-label="主导航">
+        <a class="nav__link" href="#/home" data-route="home">行程规划</a>
+        <a class="nav__link" href="#/history" data-route="history">
+          历史行程
+          <span class="nav__count" id="navHistoryCount" hidden>0</span>
+        </a>
+      </nav>
+
+      <div class="topbar__side">
+        <button type="button" class="account-chip" id="accountBtn" aria-haspopup="dialog">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5.4" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.4c.7-2.5 2.7-4 5.2-4s4.5 1.5 5.2 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          <span id="accountText">登录 / 注册</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="app">
+    <!-- ============ 首页：需求录入 ============ -->
+    <section class="view" id="view-home" aria-labelledby="homeTitle">
+      <div class="home-hero">
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="eyebrow__dot"></span>单城市 · 1–7 天 · 15 座热门城市</p>
+          <h1 id="homeTitle">AI 先给方案，<br /><span class="hero__accent">你来掌控行程</span></h1>
+          <p class="hero__lead">
+            输入城市、天数、人均预算与偏好，一次拿到两套可对比的行程：忠实你原始需求的方案，和更省时省钱的优化方案。
+            风险会被清楚标注，但从不替你删掉想去的地方。
+          </p>
+          <ul class="hero__points">
+            <li><span class="ico ico--blue">双</span><div><b>双方案并行</b><small>原始忠实版 + AI 优化版，独立编辑</small></div></li>
+            <li><span class="ico ico--amber">弱</span><div><b>弱提醒不拦截</b><small>预算超支、单日过载只提示，不阻止生成</small></div></li>
+            <li><span class="ico ico--green">改</span><div><b>拖拽 + 局部微调</b><small>AI 只优化贴士与时长，不动你的顺序</small></div></li>
+          </ul>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+          <div class="mini-plan mini-plan--a">
+            <div class="mini-plan__head">
+              <span class="mini-plan__name">原始需求方案</span>
+              <span class="mini-plan__tag">原始需求</span>
+            </div>
+            <div class="mini-plan__row"><i>1</i><span>老城街区漫步</span><b>2.0h</b></div>
+            <div class="mini-plan__row"><i>2</i><span>城市地标打卡</span><b>1.5h</b></div>
+            <div class="mini-plan__row"><i>3</i><span>本地小吃街</span><b>1.0h</b></div>
+            <div class="mini-plan__meta"><span>单日 6 站</span><span class="mini-plan__warn">预算偏高</span></div>
+          </div>
+          <div class="mini-plan mini-plan--b">
+            <div class="mini-plan__head">
+              <span class="mini-plan__name">AI 优化方案</span>
+              <span class="mini-plan__tag mini-plan__tag--accent">AI 推荐优化</span>
+            </div>
+            <div class="mini-plan__row"><i>1</i><span>顺路串联景点</span><b>2.0h</b></div>
+            <div class="mini-plan__row"><i>2</i><span>午后茶馆休整</span><b>1.5h</b></div>
+            <div class="mini-plan__meta"><span>单日 4 站</span><span class="mini-plan__ok">预算可控</span></div>
+          </div>
+          <span class="art-float art-float--drag">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8M4 10h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            可拖拽调整
+          </span>
+          <span class="art-float art-float--risk">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 13H2L8 2.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 6v3.2M8 11.2v.2" stroke="currentColor" stroke-width="1.5"/></svg>
+            风险弱提醒
+          </span>
+        </div>
+      </div>
+
+      <form class="planner" id="planForm" novalidate>
+        <div class="planner__head">
+          <div>
+            <h2>填写出行需求</h2>
+            <p>所有信息只保存在你的浏览器里，生成后可以随时回来继续改。</p>
+          </div>
+          <span class="planner__step">STEP 01 / 02</span>
+        </div>
+
+        <div class="planner__grid">
+          <div class="field field--city">
+            <label class="field__label" for="city">目的地城市 <span class="req">*</span></label>
+            <div class="select-wrap">
+              <select id="city" name="city" required>
+                <option value="" selected disabled>选择一座城市</option>
+              </select>
+              <svg class="select-wrap__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <p class="field__hint">内置 15 城精选景点库，每城 25 个景点</p>
+          </div>
+
+          <div class="field field--days">
+            <span class="field__label" id="daysLabel">出行天数 <span class="req">*</span></span>
+            <div class="seg" role="group" aria-labelledby="daysLabel" id="daysGroup">
+              <button type="button" class="seg__item" data-days="1">1</button>
+              <button type="button" class="seg__item" data-days="2">2</button>
+              <button type="button" class="seg__item is-active" data-days="3" aria-pressed="true">3</button>
+              <button type="button" class="seg__item" data-days="4">4</button>
+              <button type="button" class="seg__item" data-days="5">5</button>
+              <button type="button" class="seg__item" data-days="6">6</button>
+              <button type="button" class="seg__item" data-days="7">7</button>
+            </div>
+            <input type="hidden" name="days" id="daysInput" value="3" />
+            <p class="field__hint">支持 1–7 天，单城市市内游玩</p>
+          </div>
+
+          <div class="field field--budget">
+            <label class="field__label" for="budget">人均预算（每人每天） <span class="req">*</span></label>
+            <div class="input-affix">
+              <span class="input-affix__prefix">¥</span>
+              <input type="number" id="budget" name="budget" min="1" step="1" inputmode="numeric" placeholder="例如 400" required />
+              <span class="input-affix__suffix">元 / 人 / 天</span>
+            </div>
+            <div class="quick-chips" id="budgetChips">
+              <button type="button" data-budget="200">200</button>
+              <button type="button" data-budget="400">400</button>
+              <button type="button" data-budget="600">600</button>
+              <button type="button" data-budget="1000">1000</button>
+            </div>
+            <p class="field__hint">人均总预算 = 每天预算 × 出行天数，仅用于本地风险校验与优化方案控制</p>
+          </div>
+
+          <div class="field field--span">
+            <span class="field__label">出行偏好 <span class="req">*</span><em class="field__note">至少选一项</em></span>
+            <div class="opt-grid" id="tagGroup">
+              <label class="opt">
+                <input type="checkbox" name="tags" value="打卡" />
+                <span class="opt__box">
+                  <span class="opt__ico">◎</span>
+                  <b>打卡</b>
+                  <small>地标、热门出片点</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="美食" />
+                <span class="opt__box">
+                  <span class="opt__ico">◍</span>
+                  <b>美食</b>
+                  <small>小吃街、本地特色餐饮</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="徒步" />
+                <span class="opt__box">
+                  <span class="opt__ico">▲</span>
+                  <b>徒步</b>
+                  <small>公园、山野、长距离步行</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="休闲" />
+                <span class="opt__box">
+                  <span class="opt__ico">☕</span>
+                  <b>休闲</b>
+                  <small>茶馆、街区、慢节奏体验</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="人文" />
+                <span class="opt__box">
+                  <span class="opt__ico">文</span>
+                  <b>人文</b>
+                  <small>博物馆、古迹、历史街区</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="夜景" />
+                <span class="opt__box">
+                  <span class="opt__ico">☾</span>
+                  <b>夜景</b>
+                  <small>夜游、灯光、城市天际线</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="热闹" />
+                <span class="opt__box">
+                  <span class="opt__ico">♪</span>
+                  <b>热闹</b>
+                  <small>商圈、夜市、人气街区</small>
+                </span>
+              </label>
+              <label class="opt">
+                <input type="checkbox" name="tags" value="安静" />
+                <span class="opt__box">
+                  <span class="opt__ico">◌</span>
+                  <b>安静</b>
+                  <small>公园、寺院、安静展馆</small>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field field--span">
+            <span class="field__label">出行节奏 <span class="req">*</span></span>
+            <div class="pace-grid" id="paceGroup">
+              <label class="pace" data-pace="特种兵">
+                <input type="radio" name="pace" value="特种兵" />
+                <span class="pace__box">
+                  <b>特种兵（紧凑）</b>
+                  <span class="pace__times">
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-start="特种兵" value="07:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">出发</span>
+                    </span>
+                    <span class="pace__dot">·</span>
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-end="特种兵" value="23:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">结束</span>
+                    </span>
+                  </span>
+                </span>
+              </label>
+              <label class="pace" data-pace="均衡">
+                <input type="radio" name="pace" value="均衡" checked />
+                <span class="pace__box">
+                  <b>均衡</b>
+                  <span class="pace__times">
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-start="均衡" value="08:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">出发</span>
+                    </span>
+                    <span class="pace__dot">·</span>
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-end="均衡" value="21:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">结束</span>
+                    </span>
+                  </span>
+                </span>
+              </label>
+              <label class="pace" data-pace="懒人">
+                <input type="radio" name="pace" value="懒人" />
+                <span class="pace__box">
+                  <b>懒人（松弛）</b>
+                  <span class="pace__times">
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-start="懒人" value="10:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">出发</span>
+                    </span>
+                    <span class="pace__dot">·</span>
+                    <span class="pace__item">
+                      <input type="time" class="time-input pace__time-input" data-pace-end="懒人" value="20:00" step="300" />
+                      <span class="pace__bell">🔔</span>
+                      <span class="pace__text">结束</span>
+                    </span>
+                  </span>
+                </span>
+              </label>
+            </div>
+            <p class="field__hint">默认时间可手动微调；勾选「夜景」后，未手动改过的结束时间会自动放宽到 24:00。生成后可在行程里逐日独立修改。</p>
+          </div>
+
+          <div class="field field--span">
+            <label class="field__label" for="note">补充备注 <em class="field__note">可选</em></label>
+            <div class="textarea-wrap">
+              <textarea id="note" name="note" rows="3" maxlength="200" placeholder="例如：想看夜景，不想早起，想去本地人常去的菜市场"></textarea>
+              <span class="textarea-count"><span id="noteCount">0</span>/200</span>
+            </div>
+          </div>
+
+          <div class="field field--span">
+            <details class="api-panel" id="amapPanel">
+              <summary class="api-panel__summary">
+                <span class="api-panel__icon">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.5s5-4.4 5-8.4A5 5 0 1 0 3 6.1c0 4 5 8.4 5 8.4Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="6.2" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+                </span>
+                <span class="api-panel__text">
+                  <b>地图服务配置（高德 JS API）</b>
+                  <small id="amapStatus">未配置 · 交通路线与景点详情将使用本地估算</small>
+                </span>
+                <span class="api-panel__chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="api-panel__body">
+                <div class="field-row">
+                  <label class="field field--baseurl">
+                    <span class="field__label">JS API Key</span>
+                    <input type="text" id="amapKey" placeholder="在高德开放平台创建「Web端(JS API)」应用" autocomplete="off" spellcheck="false" />
+                  </label>
+                  <label class="field field--model">
+                    <span class="field__label">安全密钥（securityJsCode）</span>
+                    <input type="password" id="amapSecurity" placeholder="与 Key 同页获取" autocomplete="off" spellcheck="false" />
+                  </label>
+                </div>
+                <div class="api-panel__foot">
+                  <p class="field__hint">
+                    用于景点详情（实景图 / 地址 / 开放信息）与多方案路径规划（公交、地铁、步行、骑行、打车）。
+                    密钥仅写入本机 LocalStorage，由浏览器直连高德。未配置时：交通展示「同城通用估算」，景点详情仅展示本地库字段。
+                  </p>
+                  <button type="button" class="btn btn--ghost btn--sm" id="saveAmapBtn">保存配置</button>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="field field--span">
+            <details class="api-panel" id="apiPanel">
+              <summary class="api-panel__summary">
+                <span class="api-panel__icon">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5 9.5 6.5M5 11l-1.2 1.2a2.4 2.4 0 0 1-3.4-3.4L2.6 6.6a2.4 2.4 0 0 1 3.4 0M11 5l1.2-1.2a2.4 2.4 0 1 1 3.4 3.4l-1.2 1.2a2.4 2.4 0 0 1-3.4 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </span>
+                <span class="api-panel__text">
+                  <b>大模型 API 配置（OpenAI 兼容）</b>
+                  <small id="apiStatus">未配置 · 提交后将使用本地演示模式</small>
+                </span>
+                <span class="api-panel__chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="api-panel__body">
+                <div class="field-row">
+                  <label class="field field--baseurl">
+                    <span class="field__label">Base URL</span>
+                    <input type="url" id="baseUrl" placeholder="https://api.deepseek.com/v1" spellcheck="false" />
+                  </label>
+                  <label class="field field--model">
+                    <span class="field__label">模型名称</span>
+                    <input type="text" id="model" placeholder="deepseek-chat" spellcheck="false" />
+                  </label>
+                </div>
+                <label class="field">
+                  <span class="field__label">API Key</span>
+                  <input type="password" id="apiKey" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+                </label>
+                <div class="api-panel__foot">
+                  <p class="field__hint">
+                    密钥仅写入本机 LocalStorage，由浏览器直连你填写的接口，不经过任何中转服务。
+                    未配置密钥时会自动切换到「演示模式」：用内置景点库与本地规则生成双方案，便于离线演示。
+                  </p>
+                  <button type="button" class="btn btn--ghost btn--sm" id="saveApiBtn">保存配置</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="planner__submit">
+          <div class="planner__summary" id="formSummary">成都 · 3 天 · ¥400/人/天（全程 ¥1200） · 均衡</div>
+          <button type="submit" class="btn btn--primary btn--lg" id="generateBtn">
+            <span>生成两套行程</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <p class="planner__legal" id="formError" hidden></p>
+      </form>
+    </section>
+
+    <!-- ============ 结果页 ============ -->
+    <section class="view" id="view-result" aria-labelledby="resultTitle">
+      <div class="result-bar">
+        <a class="back-link" href="#/home">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重新规划
+        </a>
+        <div class="result-bar__main">
+          <h1 id="resultTitle">行程方案</h1>
+          <div class="result-bar__meta" id="resultMeta"></div>
+        </div>
+        <div class="result-bar__actions">
+          <span class="save-state" id="saveState">已自动保存到本地</span>
+          <button type="button" class="btn btn--secondary btn--sm" id="lockBtn" aria-pressed="false" title="锁定后只能查看，防止误触修改">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span id="lockBtnText">锁定</span>
+          </button>
+          <button type="button" class="btn btn--secondary btn--sm" id="editReqBtn">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.2 2.4 13.6 4.8 5.6 12.8l-3.2.8.8-3.2 8-8Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            调整需求
+          </button>
+          <button type="button" class="btn btn--secondary btn--sm" id="shareBtn">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m5.8 7 4.4-2.4M5.8 9l4.4 2.4" stroke="currentColor" stroke-width="1.4"/></svg>
+            分享行程
+          </button>
+          <button type="button" class="btn btn--ghost btn--sm" id="resultHomeBtn">回到首页</button>
+        </div>
+      </div>
+
+      <div class="share-banner" id="shareBanner" hidden>
+        <span class="share-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m8.4 10.8 7.2-4.2M8.4 13.2l7.2 4.2" stroke="currentColor" stroke-width="1.6"/></svg>
+        </span>
+        <div class="share-banner__body">
+          <b id="shareBannerTitle">只读分享视图</b>
+          <p id="shareBannerDesc"></p>
+        </div>
+        <button type="button" class="btn btn--primary btn--sm" id="shareImportBtn" hidden>复制到我这里编辑</button>
+      </div>
+
+      <div class="share-banner share-banner--lock" id="lockBanner" hidden>
+        <span class="share-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </span>
+        <div class="share-banner__body">
+          <b>已锁定 · 仅可查看</b>
+          <p>拖拽排序、增删景点、修改时长金额、AI 微调等编辑操作已全部禁用，避免误触。需要修改时点右上角「解锁」。</p>
+        </div>
+        <button type="button" class="btn btn--secondary btn--sm" id="lockBannerUnlock">解锁</button>
+      </div>
+
+      <div class="route-bar">
+        <div class="route-bar__group">
+          <label class="route-bar__label" for="startHourSelect">每天出发</label>
+          <input type="time" id="startHourSelect" class="time-input" step="60" value="09:00" aria-label="统一设置每天出发时间">
+          <button type="button" class="btn btn--ghost btn--xs" id="applyDepartAllBtn" title="把这个时间应用到两套方案的每一天">应用到全部</button>
+        </div>
+        <div class="route-bar__group">
+          <span class="route-bar__label">路线偏好</span>
+          <div class="seg seg--sm seg--six" role="group" aria-label="路线偏好" id="routeModeGroup">
+            <button type="button" class="seg__item is-active" data-mode="fast" aria-pressed="true">时间最短</button>
+            <button type="button" class="seg__item" data-mode="cheap" aria-pressed="false">价格最低</button>
+            <button type="button" class="seg__item" data-mode="walk_first" aria-pressed="false">优先步行</button>
+            <button type="button" class="seg__item" data-mode="bike_first" aria-pressed="false">优先骑行</button>
+            <button type="button" class="seg__item" data-mode="transit_first" aria-pressed="false">优先公交</button>
+            <button type="button" class="seg__item" data-mode="taxi_first" aria-pressed="false">优先打车</button>
+          </div>
+        </div>
+        <span class="route-bar__hint" id="routeSourceHint"></span>
+      </div>
+
+      <div class="risk-banner" id="riskBanner" hidden>
+        <span class="risk-banner__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3 22 20H2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v5M12 17v.6" stroke="currentColor" stroke-width="1.9"/></svg>
+        </span>
+        <div class="risk-banner__body">
+          <b>温馨提示</b>
+          <p id="riskText"></p>
+        </div>
+        <a href="#plan-b-panel" class="risk-banner__link" id="riskLink">查看优化方案</a>
+        <button type="button" class="risk-banner__close" id="riskClose" aria-label="收起风险提示">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="plans" id="plansGrid">
+        <article class="plan plan--a" id="plan-a-panel" data-plan="planA">
+          <header class="plan__head">
+            <div class="plan__title">
+              <span class="plan__badge plan__badge--muted">原始需求</span>
+              <h2>方案 A · 原始忠实方案</h2>
+            </div>
+            <span class="edited-flag" data-edited hidden>用户已自定义调整</span>
+            <div class="plan__stats" id="planAStats"></div>
+          </header>
+          <div class="plan__map" id="planAMapCard">
+            <div class="plan-map__canvas" data-map-canvas data-map-open role="img" aria-label="方案 A 每日游览片区缩略图，点击查看行程地图"></div>
+            <span class="plan-map__tag" data-map-days></span>
+            <div class="plan-map__foot">
+              <button type="button" class="btn btn--primary btn--sm" data-map-open>查看地图</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-map-share>分享</button>
+              <span class="plan-map__hint">底图 © 高德 · 按天划分片区</span>
+            </div>
+          </div>
+          <div class="plan__days" id="planADays"></div>
+          <footer class="plan__foot">
+            <button type="button" class="btn btn--secondary" data-refine="planA">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12c2.6-.4 3.4-3.6 5-6.6C9.3 2.6 11 2 12.5 3.2c1.7 1.3.4 3.4-1.6 3.9-2.3.6-4.6-.7-6.7 1.7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+              基于当前方案 AI 微调
+            </button>
+            <span class="plan__foot-note">先检测再预览，可删减超预算 / 超时景点</span>
+          </footer>
+        </article>
+
+        <article class="plan plan--b" id="plan-b-panel" data-plan="planB">
+          <header class="plan__head">
+            <div class="plan__title">
+              <span class="plan__badge plan__badge--accent">AI 推荐优化</span>
+              <h2>方案 B · AI 优化方案</h2>
+            </div>
+            <span class="edited-flag" data-edited hidden>用户已自定义调整</span>
+            <div class="plan__stats" id="planBStats"></div>
+          </header>
+          <div class="plan__map" id="planBMapCard">
+            <div class="plan-map__canvas" data-map-canvas data-map-open role="img" aria-label="方案 B 每日游览片区缩略图，点击查看行程地图"></div>
+            <span class="plan-map__tag" data-map-days></span>
+            <div class="plan-map__foot">
+              <button type="button" class="btn btn--primary btn--sm" data-map-open>查看地图</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-map-share>分享</button>
+              <span class="plan-map__hint">底图 © 高德 · 按天划分片区</span>
+            </div>
+          </div>
+          <div class="plan__days" id="planBDays"></div>
+          <footer class="plan__foot">
+            <button type="button" class="btn btn--secondary" data-refine="planB">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 12c2.6-.4 3.4-3.6 5-6.6C9.3 2.6 11 2 12.5 3.2c1.7 1.3.4 3.4-1.6 3.9-2.3.6-4.6-.7-6.7 1.7" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+              基于当前方案 AI 微调
+            </button>
+            <span class="plan__foot-note">A / B 独立微调，不新增景点</span>
+          </footer>
+        </article>
+      </div>
+
+      <p class="plans-note">
+        两套方案彼此独立，可跨方案拖拽景点（统一 group），可复制 / 删除单个景点（卡片右下角），可最多撤回 5 步。
+      </p>
+
+      <!-- ============ 其他景点池 ============ -->
+      <section class="other-spots" id="otherSpotsSection" hidden>
+        <header class="other-spots__head">
+          <div>
+            <p class="eyebrow"><span class="eyebrow__dot"></span>景点补位</p>
+            <h2>其他可选景点</h2>
+            <p class="other-spots__sub">点击任意景点查看详情，可选择加入方案 A 或 B 的某一天、某个景点前/后；景点库里所有城市景点都在，未出现在两方案中的都会列出。</p>
+          </div>
+          <div class="other-spots__actions">
+            <button type="button" class="btn btn--secondary btn--sm" id="undoBtn" title="撤回上一步（最多 5 步）">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.5h5.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 3 4 5l2 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              撤回
+            </button>
+            <button type="button" class="btn btn--secondary btn--sm" id="refreshOtherSpotsBtn">换一批</button>
+          </div>
+        </header>
+        <div class="other-spots__pool" id="otherSpotsPool"></div>
+      </section>
+    </section>
+
+    <!-- ============ 行程地图（总览 / 单日） ============ -->
+    <section class="view" id="view-map" aria-labelledby="mapTitle">
+      <div class="map-bar">
+        <a class="back-link" href="#/home" id="mapBackLink">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          返回行程方案
+        </a>
+        <div class="map-bar__main">
+          <h1 id="mapTitle">行程地图</h1>
+          <div class="map-bar__meta" id="mapMeta"></div>
+        </div>
+        <div class="map-bar__actions">
+          <button type="button" class="btn btn--secondary btn--sm" id="mapListBtn" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            查看列表
+          </button>
+          <button type="button" class="btn btn--secondary btn--sm" id="mapRouteBtn" aria-pressed="false">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12.5c3.5 0 2.5-4 5-4s2 3 4.5 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="12.5" r="1.6" fill="currentColor"/><circle cx="13.5" cy="11.5" r="1.6" fill="currentColor"/></svg>
+            仅看路线
+          </button>
+        </div>
+      </div>
+
+      <div class="map-tabs" id="mapTabs" role="tablist" aria-label="切换地图范围"></div>
+
+      <div class="map-shell" id="mapShell">
+        <div class="map-canvas" id="mapCanvas">
+          <div class="map-canvas__host" id="mapHost"></div>
+          <div class="map-legend" id="mapLegend"></div>
+          <div class="map-popup" id="mapPopup" hidden></div>
+        </div>
+        <aside class="map-list" id="mapList" hidden aria-label="行程景点列表"></aside>
+      </div>
+
+      <p class="map-note">
+        底图使用高德高清极简浅色路网，不显示多余 POI 文字；断网时回退为示意底图。总览仅展示重点名称，悬停点位查看名称与通勤；单日展示完整标签。滚轮 / 双指缩放、拖拽平移、点击点位查看详情等交互保持不变。
+      </p>
+    </section>
+
+    <!-- ============ 历史行程 ============ -->
+    <section class="view" id="view-history" aria-labelledby="historyTitle">
+      <div class="history-head">
+        <div>
+          <p class="eyebrow"><span class="eyebrow__dot"></span>本地存档</p>
+          <h1 id="historyTitle">历史行程</h1>
+          <p class="history-head__sub">最多保留 20 条，全部保存在当前浏览器的 LocalStorage 中。</p>
+        </div>
+        <a class="btn btn--primary" href="#/home">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          新建行程
+        </a>
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="empty-state" id="historyEmpty" hidden>
+        <div class="empty-state__art" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="#EFF6FF" />
+            <path d="M28 74c14-24 44-10 62-30" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 8" opacity=".65" />
+            <circle cx="28" cy="74" r="6" fill="#3B82F6" />
+            <circle cx="90" cy="44" r="7" fill="#F97316" />
+            <rect x="42" y="34" width="36" height="46" rx="8" fill="#fff" stroke="#E2E8F0" />
+            <path d="M50 46h20M50 54h14M50 62h18" stroke="#CBD5E1" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h2>还没有保存的行程</h2>
+        <p>去首页填写一次需求，生成的两套方案会自动出现在这里。</p>
+        <a class="btn btn--secondary" href="#/home">去规划第一趟行程</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 加载浮层 -->
+  <div class="loading" id="loading" hidden>
+    <div class="loading__card">
+      <div class="loading__orbit" aria-hidden="true">
+        <span class="loading__ring"></span>
+        <span class="loading__dot"></span>
+        <span class="loading__pin">
+          <svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="currentColor" /><circle cx="12" cy="10" r="2.6" fill="#fff" /></svg>
+        </span>
+      </div>
+      <h3 id="loadingTitle">正在生成两套行程</h3>
+      <p id="loadingText">读取景点库 → 约束大模型输出 → 前端校验结构</p>
+      <div class="loading__bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal__mask" data-close></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h3 id="confirmTitle">删除这条行程？</h3>
+      <p id="confirmText">删除后无法恢复，该条记录会从本地历史中移除。</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close>取消</button>
+        <button type="button" class="btn btn--danger" id="confirmOk">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 重命名弹窗 -->
+  <div class="modal" id="renameModal" hidden>
+    <div class="modal__mask" data-close-rename></div>
+    <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="renameTitle">
+      <h3 id="renameTitle">重命名行程</h3>
+      <p>自定义名称会保存在本地；留空则恢复默认的「城市 + 天数」标题。</p>
+      <input id="renameInput" class="rename-input" type="text" maxlength="30" placeholder="例如：国庆北京三日游" autocomplete="off" />
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close-rename>取消</button>
+        <button type="button" class="btn btn--primary" id="renameSubmit">保存名称</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 微调变更预览 -->
+  <div class="modal modal--wide" id="refineModal" hidden>
+    <div class="modal__mask" data-close-refine></div>
+    <div class="modal__card refine-modal" role="dialog" aria-modal="true" aria-labelledby="refineTitle">
+      <button type="button" class="modal__x" data-close-refine aria-label="关闭变更预览">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="refineTitle">AI 微调变更预览</h3>
+      <p class="refine-modal__summary" id="refineSummary"></p>
+      <ul class="refine-list" id="refineList"></ul>
+      <p class="refine-modal__note">确认后才会应用修改；拖拽调整的景点顺序与归属日期不会改变。</p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" data-close-refine>取消</button>
+        <button type="button" class="btn btn--primary" id="refineConfirm">确认应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 景点详情弹层 -->
+  <div class="modal modal--wide" id="spotModal" hidden>
+    <div class="modal__mask" data-close-spot></div>
+    <div class="modal__card spot-modal" role="dialog" aria-modal="true" aria-labelledby="spotModalName">
+      <button type="button" class="modal__x" data-close-spot aria-label="关闭景点详情">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="spot-modal__media" id="spotModalMedia">
+        <div class="spot-modal__placeholder" id="spotModalPlaceholder">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="20" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 34 9-9 6 6 6-7 7 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span id="spotModalImgNote">示意图 · 非实景照片</span>
+        </div>
+        <img id="spotModalImg" alt="" hidden />
+      </div>
+      <div class="spot-modal__body">
+        <h3 id="spotModalName">景点名称</h3>
+        <div class="spot-modal__tags" id="spotModalTags"></div>
+        <p class="spot-modal__intro" id="spotModalIntro"></p>
+        <dl class="spot-modal__rows">
+          <div class="spot-modal__row">
+            <dt>具体地址</dt>
+            <dd id="spotModalAddress">—</dd>
+          </div>
+          <div class="spot-modal__row">
+            <dt>开放 / 闭馆</dt>
+            <dd id="spotModalOpen">—</dd>
+          </div>
+          <div class="spot-modal__row">
+            <dt>门票价格</dt>
+            <dd id="spotModalCost">—</dd>
+          </div>
+          <div class="spot-modal__row">
+            <dt>建议游玩</dt>
+            <dd id="spotModalDuration">—</dd>
+          </div>
+          <div class="spot-modal__row" id="spotModalTelRow" hidden>
+            <dt>咨询电话</dt>
+            <dd id="spotModalTel">—</dd>
+          </div>
+          <div class="spot-modal__row">
+            <dt>避坑贴士</dt>
+            <dd id="spotModalTips">—</dd>
+          </div>
+          <div class="spot-modal__row">
+            <dt>附近美食</dt>
+            <dd id="spotModalFood">—</dd>
+          </div>
+        </dl>
+
+        <!-- 方案内景点：改游玩时长 / 门票金额 -->
+        <div class="spot-edit" id="spotModalEdit" hidden>
+          <div class="spot-edit__title">修改这个景点</div>
+          <div class="spot-edit__grid">
+            <label class="spot-edit__field">
+              <span>游玩时长</span>
+              <div class="spot-edit__dur">
+                <input id="spotEditHours" type="number" min="0" max="23" step="1" inputmode="numeric" aria-label="游玩小时" />
+                <em>小时</em>
+                <input id="spotEditMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" aria-label="游玩分钟" />
+                <em>分钟</em>
+              </div>
+            </label>
+            <label class="spot-edit__field">
+              <span>门票金额（每人）</span>
+              <div class="spot-edit__dur">
+                <input id="spotEditCost" type="number" min="0" step="1" inputmode="numeric" aria-label="门票金额" />
+                <em>元</em>
+              </div>
+            </label>
+          </div>
+          <p class="spot-edit__range" id="spotEditRange"></p>
+          <button type="button" class="btn btn--primary btn--sm" id="spotEditSave">保存修改</button>
+        </div>
+
+        <!-- 其他景点库：加入 A / B 方案的某天某位置 -->
+        <div class="spot-add" id="spotModalAdd" hidden>
+          <div class="spot-edit__title">加入行程</div>
+          <div class="spot-add__grid">
+            <label class="spot-edit__field">
+              <span>方案</span>
+              <select id="spotAddPlan">
+                <option value="planA">方案 A</option>
+                <option value="planB">方案 B</option>
+              </select>
+            </label>
+            <label class="spot-edit__field">
+              <span>天数</span>
+              <select id="spotAddDay"></select>
+            </label>
+            <label class="spot-edit__field spot-edit__field--wide">
+              <span>位置</span>
+              <select id="spotAddPos"></select>
+            </label>
+          </div>
+          <button type="button" class="btn btn--primary btn--sm" id="spotAddBtn">加入行程</button>
+        </div>
+
+        <p class="spot-modal__src" id="spotModalSrc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 统计明细弹层：总花费 / 总时长 / 景点数量 -->
+  <div class="modal modal--wide" id="statModal" hidden>
+    <div class="modal__mask" data-close-stat></div>
+    <div class="modal__card stat-modal" role="dialog" aria-modal="true" aria-labelledby="statModalTitle">
+      <button type="button" class="modal__x" data-close-stat aria-label="关闭明细">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="statModalTitle">方案 A · 明细</h3>
+      <p class="stat-modal__summary" id="statModalSummary"></p>
+      <div class="stat-modal__body" id="statModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 分享弹层 -->
+  <div class="modal modal--wide" id="shareModal" hidden>
+    <div class="modal__mask" data-close-share></div>
+    <div class="modal__card share-modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+      <button type="button" class="modal__x" data-close-share aria-label="关闭分享">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <div class="share-modal__head">
+        <h3 id="shareModalTitle">分享这条行程</h3>
+        <div class="seg seg--sm" role="group" aria-label="选择分享的方案" id="sharePlanGroup">
+          <button type="button" class="seg__item" data-share-plan="planA" aria-pressed="false">方案 A</button>
+          <button type="button" class="seg__item is-active" data-share-plan="planB" aria-pressed="true">方案 B</button>
+        </div>
+      </div>
+      <div class="share-modal__grid">
+        <div class="share-modal__preview">
+          <canvas id="shareCanvas" width="640" height="800" aria-label="行程分享图预览"></canvas>
+        </div>
+        <div class="share-modal__side">
+          <div class="share-modal__block">
+            <b>链接分享</b>
+            <p class="share-modal__tip">链接里带着完整行程，对方打开就能看，不需要扫码。</p>
+            <div class="share-modal__btnrow">
+              <button type="button" class="btn btn--secondary btn--sm" id="shareReadLinkBtn">复制只读链接</button>
+              <button type="button" class="btn btn--primary btn--sm" id="shareEditLinkBtn">复制可编辑链接</button>
+            </div>
+            <p class="share-modal__tip share-modal__tip--sm">
+              只读链接：对方只能查看；可编辑链接：对方可一键复制到自己本机继续修改。两种都不做实时同步。
+            </p>
+            <div class="share-link" id="shareLinkBox" hidden>
+              <span class="share-link__mode" id="shareLinkMode"></span>
+              <div class="share-link__row">
+                <input type="text" id="shareLinkInput" readonly aria-label="分享链接" />
+                <button type="button" class="btn btn--ghost btn--sm" id="shareLinkOpen">预览</button>
+              </div>
+            </div>
+          </div>
+          <div class="share-modal__block">
+            <b>QQ 分享</b>
+            <p class="share-modal__tip">跳转到 QQ 分享页，发送的是上面的只读链接。</p>
+            <button type="button" class="btn btn--secondary btn--sm" id="shareQqBtn">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8c2.6 0 4.3 2 4.3 4.7 0 .5 0 1-.1 1.5.7 1 1.2 2.1.9 2.8-.4-1-1-1.7-1.4-2 .1 1.7-.4 3-1.1 3.8.5.6 1.1 1 1.7 1.2.4.2.3.8-.2.8H3.9c-.5 0-.6-.6-.2-.8.6-.2 1.2-.6 1.7-1.2-.7-.8-1.2-2.1-1.1-3.8-.4.3-1 1-1.4 2-.3-.7.2-1.8.9-2.8-.1-.5-.1-1-.1-1.5C3.7 3.8 5.4 1.8 8 1.8Z" fill="currentColor"/></svg>
+              分享到 QQ
+            </button>
+          </div>
+          <div class="share-modal__block">
+            <b>其他方式</b>
+            <div class="share-modal__btnrow">
+              <button type="button" class="btn btn--ghost btn--sm" id="shareCopyBtn">复制行程文本</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="shareImgBtn">保存分享图</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 调整需求弹层（行程创建后修改预算 / 偏好 / 节奏） -->
+  <div class="modal" id="editReqModal" hidden>
+    <div class="modal__mask" data-close-editreq></div>
+    <div class="modal__card auth-modal" role="dialog" aria-modal="true" aria-labelledby="editReqTitle">
+      <button type="button" class="modal__x" data-close-editreq aria-label="关闭">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="editReqTitle">调整需求</h3>
+      <p class="auth-modal__sub">修改后会用新需求重新生成两套方案，当前方案里手动拖拽的调整会被覆盖（可先点「撤回」恢复）。</p>
+
+      <label class="field">
+        <span class="field__label">人均预算（每人每天）</span>
+        <input id="editBudgetInput" type="number" min="1" step="10" inputmode="numeric" />
+      </label>
+      <div class="field">
+        <span class="field__label">出行偏好</span>
+        <div class="edit-req__tags" id="editTagGroup">
+          <label class="check"><input type="checkbox" value="打卡" /><span>打卡</span></label>
+          <label class="check"><input type="checkbox" value="美食" /><span>美食</span></label>
+          <label class="check"><input type="checkbox" value="徒步" /><span>徒步</span></label>
+          <label class="check"><input type="checkbox" value="休闲" /><span>休闲</span></label>
+          <label class="check"><input type="checkbox" value="人文" /><span>人文</span></label>
+          <label class="check"><input type="checkbox" value="夜景" /><span>夜景</span></label>
+          <label class="check"><input type="checkbox" value="热闹" /><span>热闹</span></label>
+          <label class="check"><input type="checkbox" value="安静" /><span>安静</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field__label">出行节奏</span>
+        <div class="edit-req__pace" id="editPaceGroup">
+          <label class="check"><input type="radio" name="editPace" value="特种兵" /><span>特种兵</span></label>
+          <label class="check"><input type="radio" name="editPace" value="均衡" /><span>均衡</span></label>
+          <label class="check"><input type="radio" name="editPace" value="懒人" /><span>懒人</span></label>
+        </div>
+      </div>
+      <button type="button" class="btn btn--primary auth-modal__submit" id="editReqSubmit">按新需求重新生成</button>
+      <p class="auth-modal__hint" id="editReqHint"></p>
+    </div>
+  </div>
+
+  <!-- 账号弹层 -->
+  <div class="modal" id="authModal" hidden>
+    <div class="modal__mask" data-close-auth></div>
+    <div class="modal__card auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button type="button" class="modal__x" data-close-auth aria-label="关闭账号面板">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4 4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <h3 id="authTitle">登录 / 注册</h3>
+      <p class="auth-modal__sub" id="authSub">选择一种登录方式。同一手机号通过验证码或密码登录，使用的是同一个账号。</p>
+
+      <div id="authLoggedIn" hidden>
+        <div class="auth-modal__account">
+          <span class="auth-modal__avatar" aria-hidden="true">
+            <svg viewBox="0 0 16 16"><circle cx="8" cy="5.4" r="2.8" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.8 13.4c.7-2.5 2.7-4 5.2-4s4.5 1.5 5.2 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          </span>
+          <div>
+            <b id="authPhone">已登录</b>
+            <small>账号已在本机保持登录</small>
+          </div>
+        </div>
+        <div class="auth-modal__actions">
+          <button type="button" class="btn btn--secondary btn--sm" id="authChangeBtn">修改密码</button>
+          <button type="button" class="btn btn--ghost btn--sm" id="authLogoutBtn">退出登录</button>
+        </div>
+      </div>
+
+      <div id="authLoggedOut">
+        <div id="authChoosePane" class="auth-pane">
+          <div class="auth-methods">
+            <button type="button" class="auth-method" data-auth-method="otp">
+              <span class="auth-method__ico auth-method__ico--blue" aria-hidden="true">短信</span>
+              <span class="auth-method__body"><b>手机号验证码</b><small>接收 6 位短信验证码登录</small></span>
+              <span class="auth-method__arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="auth-method" data-auth-method="password">
+              <span class="auth-method__ico auth-method__ico--green" aria-hidden="true">密码</span>
+              <span class="auth-method__body"><b>手机号密码</b><small>使用手机号 + 密码登录，首次自动注册</small></span>
+              <span class="auth-method__arrow" aria-hidden="true">›</span>
+            </button>
+            <button type="button" class="auth-method" data-auth-method="wechat">
+              <span class="auth-method__ico auth-method__ico--green" aria-hidden="true">微信</span>
+              <span class="auth-method__body"><b>微信登录</b><small>扫码登录（入口已预留，即将开放）</small></span>
+              <span class="auth-method__arrow" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <p class="auth-modal__tip">当前可直接使用「手机号 + 密码」登录；验证码与微信入口保留页面展示，后续接入服务即可启用。</p>
+        </div>
+
+        <div id="authOtpPane" class="auth-pane" hidden>
+          <button type="button" class="auth-back" data-auth-back>‹ 返回选择登录方式</button>
+          <label class="field">
+            <span class="field__label">手机号</span>
+            <input id="authPhoneInput" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" />
+          </label>
+          <div class="auth-modal__code">
+            <label class="field">
+              <span class="field__label">验证码</span>
+              <input id="authCodeInput" type="text" inputmode="numeric" maxlength="6" placeholder="6 位验证码" autocomplete="one-time-code" />
+            </label>
+            <button type="button" class="btn btn--secondary btn--sm" id="authSendBtn">获取验证码</button>
+          </div>
+          <button type="button" class="btn btn--primary auth-modal__submit" id="authLoginBtn">登录</button>
+          <p class="auth-modal__hint" id="authHint"></p>
+
+          <details class="auth-modal__config">
+            <summary>账号服务配置（Supabase）</summary>
+            <label class="field">
+              <span class="field__label">Project URL</span>
+              <input id="authUrl" type="url" placeholder="https://xxxx.supabase.co" />
+            </label>
+            <label class="field">
+              <span class="field__label">anon key</span>
+              <input id="authKey" type="password" placeholder="eyJhbGciOi..." />
+            </label>
+            <button type="button" class="btn btn--ghost btn--sm" id="authSaveConfigBtn">保存配置</button>
+            <p class="auth-modal__hint">
+              在 Supabase 控制台开启 Phone 登录并配置短信服务商后可用。未配置时验证码登录不可用，其余功能不受影响。
+            </p>
+          </details>
+        </div>
+
+        <div id="authPasswordPane" class="auth-pane" hidden>
+          <button type="button" class="auth-back" data-auth-back>‹ 返回选择登录方式</button>
+          <label class="field">
+            <span class="field__label">手机号</span>
+            <input id="authPwdPhone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" />
+          </label>
+          <label class="field">
+            <span class="field__label">密码</span>
+            <input id="authPwdInput" type="password" maxlength="32" placeholder="请输入密码（至少 6 位）" autocomplete="current-password" />
+          </label>
+          <button type="button" class="btn btn--primary auth-modal__submit" id="authPwdLoginBtn">登录 / 注册</button>
+          <p class="auth-modal__hint" id="authPwdHint"></p>
+          <p class="auth-modal__switch">已有账号想改密码？<button type="button" class="auth-link" id="authPwdChangeLink">修改密码</button></p>
+        </div>
+
+        <div id="authChangePane" class="auth-pane" hidden>
+          <button type="button" class="auth-back" data-auth-back>‹ 返回</button>
+          <label class="field">
+            <span class="field__label">手机号</span>
+            <input id="authChangePhone" type="tel" inputmode="numeric" maxlength="11" placeholder="请输入 11 位手机号" autocomplete="tel" />
+          </label>
+          <label class="field" id="authChangeOldWrap">
+            <span class="field__label">当前密码</span>
+            <input id="authChangeOld" type="password" maxlength="32" placeholder="请输入当前密码" autocomplete="current-password" />
+          </label>
+          <label class="field">
+            <span class="field__label">新密码</span>
+            <input id="authChangeNew" type="password" maxlength="32" placeholder="至少 6 位" autocomplete="new-password" />
+          </label>
+          <label class="field">
+            <span class="field__label">确认新密码</span>
+            <input id="authChangeConfirm" type="password" maxlength="32" placeholder="再次输入新密码" autocomplete="new-password" />
+          </label>
+          <button type="button" class="btn btn--primary auth-modal__submit" id="authChangeSubmit">确认修改</button>
+          <p class="auth-modal__hint" id="authChangeHint"></p>
+        </div>
+
+        <div id="authWechatPane" class="auth-pane" hidden>
+          <button type="button" class="auth-back" data-auth-back>‹ 返回选择登录方式</button>
+          <div class="auth-wechat">
+            <div class="auth-wechat__qr" aria-hidden="true">
+              <svg viewBox="0 0 120 120">
+                <rect width="120" height="120" rx="12" fill="#f0fdf4" />
+                <g fill="#16a34a">
+                  <rect x="14" y="14" width="28" height="28" rx="4" />
+                  <rect x="78" y="14" width="28" height="28" rx="4" />
+                  <rect x="14" y="78" width="28" height="28" rx="4" />
+                  <rect x="54" y="54" width="10" height="10" rx="2" />
+                  <rect x="70" y="54" width="10" height="10" rx="2" />
+                  <rect x="54" y="70" width="10" height="10" rx="2" />
+                  <rect x="86" y="70" width="10" height="10" rx="2" />
+                  <rect x="70" y="86" width="10" height="10" rx="2" />
+                  <rect x="86" y="86" width="10" height="10" rx="2" />
+                </g>
+                <g fill="#ffffff">
+                  <rect x="20" y="20" width="16" height="16" rx="2" />
+                  <rect x="84" y="20" width="16" height="16" rx="2" />
+                  <rect x="20" y="84" width="16" height="16" rx="2" />
+                </g>
+              </svg>
+            </div>
+            <b>微信扫码登录</b>
+            <p>微信登录页面已预留，后续接入微信开放平台后即可扫码登录。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/Sortable.min.js?v=26135"></script>
+  <script src="js/city-spots-data.js?v=26135"></script>
+  <script src="js/storage.js?v=26135"></script>
+  <script src="js/auth.js?v=26135"></script>
+  <script src="js/llm.js?v=26135"></script>
+  <script src="js/amap.js?v=26135"></script>
+  <script src="js/map.js?v=26135"></script>
+  <script src="js/drag.js?v=26135"></script>
+  <script src="js/app.js?v=26135"></script>
+</body>
+</html>

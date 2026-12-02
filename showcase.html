@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TripMuse · 项目展示｜AI 市内行程搭子</title>
+<meta name="description" content="TripMuse 项目展示：双方案并行、弱提醒不拦截、拖拽编辑与局部 AI 微调的 C 端行程助手 Demo。" />
+<style>
+:root{
+  --blue:#3B82F6;--blue-deep:#2563EB;--blue-soft:#EFF6FF;--orange:#F97316;--orange-soft:#FFF7ED;
+  --green:#ECFDF5;--amber:#FEF3C7;--ink:#1E293B;--muted:#64748B;--line:#E2E8F0;--bg:#F8FAFC;
+  --radius:18px;--shadow-sm:0 1px 2px rgba(15,23,42,.04),0 8px 24px -18px rgba(15,23,42,.18);
+  --shadow-md:0 2px 6px rgba(15,23,42,.05),0 24px 60px -32px rgba(15,23,42,.28);
+  --shadow-lg:0 8px 20px rgba(15,23,42,.06),0 50px 100px -50px rgba(37,99,235,.35);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.65}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:
+  radial-gradient(900px 500px at 8% -6%,rgba(59,130,246,.13),transparent 65%),
+  radial-gradient(760px 420px at 96% 4%,rgba(249,115,22,.10),transparent 62%),
+  radial-gradient(700px 500px at 50% 100%,rgba(16,185,129,.06),transparent 60%)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{width:min(1180px,calc(100% - 48px));margin:0 auto;position:relative;z-index:1}
+.mono{font-family:var(--mono)}
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(248,250,252,.72);border-bottom:1px solid rgba(226,232,240,.8)}
+.nav__inner{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:11px;flex:0 0 auto}
+.brand__mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--blue-deep));box-shadow:0 8px 18px -8px rgba(37,99,235,.7)}
+.brand__mark svg{width:24px;height:24px}
+.brand__text strong{display:block;font-size:16px;line-height:1.2}
+.brand__text em{display:block;font-style:normal;font-size:11px;color:var(--muted);letter-spacing:.4px}
+.nav__links{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.nav__links a{font-size:13px;color:var(--muted);padding:8px 12px;border-radius:999px;transition:.2s}
+.nav__links a:hover,.nav__links a.is-active{color:var(--blue-deep);background:rgba(59,130,246,.09)}
+.nav__tag{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;flex:0 0 auto}
+.dot{width:6px;height:6px;border-radius:50%;background:#10B981;box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.hero{padding:76px 0 60px}
+.hero__grid{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.8px;color:var(--blue-deep);text-transform:uppercase;font-weight:600;margin:0 0 18px}
+.eyebrow::before{content:"";width:20px;height:2px;background:linear-gradient(90deg,var(--blue),var(--orange))}
+h1{margin:0;font-size:clamp(38px,4.7vw,62px);line-height:1.1;letter-spacing:-1.4px;font-weight:800}
+h1 span{display:block;background:linear-gradient(100deg,var(--blue) 10%,#60A5FA 45%,var(--orange) 96%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero__lead{font-size:16px;color:#475569;max-width:520px;margin:22px 0 26px}
+.hero__pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:30px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#334155;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow-sm)}
+.pill b{color:var(--blue-deep);font-weight:700}
+.pill--orange b{color:#C2410C}
+.hero__cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;border-radius:11px;padding:13px 22px;border:1px solid transparent;transition:.22s}
+.btn svg{width:17px;height:17px}
+.btn--primary{color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-deep));box-shadow:0 14px 30px -14px rgba(37,99,235,.75)}
+.btn--primary:hover{transform:translateY(-2px);box-shadow:0 20px 36px -16px rgba(37,99,235,.8)}
+.btn--ghost{color:#334155;background:#fff;border-color:var(--line);box-shadow:var(--shadow-sm)}
+.btn--ghost:hover{border-color:#CBD5E1;transform:translateY(-2px)}
+.hero__note{font-size:12px;color:var(--muted);margin:18px 0 0}
+.stage{position:relative;padding:18px 0 34px}
+.stage__glow{position:absolute;inset:12% 2% 6% 2%;border-radius:36px;filter:blur(34px);background:linear-gradient(135deg,rgba(59,130,246,.32),rgba(249,115,22,.20));z-index:0}
+.frame{position:relative;z-index:1;background:#fff;border:1px solid #DCE5F0;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.frame__bar{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:linear-gradient(180deg,#F8FAFC,#F1F5F9);border-bottom:1px solid var(--line)}
+.frame__bar i{width:8px;height:8px;border-radius:50%;background:#CBD5E1}
+.frame__bar i:nth-child(1){background:#FCA5A5}.frame__bar i:nth-child(2){background:#FCD34D}.frame__bar i:nth-child(3){background:#86EFAC}
+.frame__url{margin-left:8px;font-size:10.5px;color:#94A3B8;background:#fff;border:1px solid var(--line);border-radius:5px;padding:2px 9px}
+.frame img{width:100%;height:auto}
+.stage__float{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-md);padding:9px 12px;font-size:11.5px;color:#334155;display:flex;align-items:center;gap:7px}
+.stage__float--risk{right:-14px;top:6px;border-color:#FDE68A;background:#FFFDF5;color:#92400E}
+.stage__float--drag{left:-18px;bottom:0;color:#1D4ED8;border-color:#BFDBFE;background:#F8FAFF}
+.stage__float svg{width:14px;height:14px}
+section{padding:74px 0;position:relative;scroll-margin-top:78px}
+.section-head{max-width:760px;margin-bottom:38px}
+.section-head .eyebrow{margin-bottom:12px}
+h2{margin:0 0 12px;font-size:clamp(26px,3vw,36px);letter-spacing:-.8px;line-height:1.25}
+.section-head p{margin:0;color:var(--muted);font-size:14.5px}
+.num{font-family:var(--mono);font-size:11px;color:#94A3B8;letter-spacing:1px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:#fff}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-sm);transition:.24s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:#CBD5E1}
+.card__ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;background:var(--blue-soft);color:var(--blue-deep)}
+.card__ico svg{width:20px;height:20px}
+.card__ico--orange{background:var(--orange-soft);color:#C2410C}
+.card__ico--green{background:var(--green);color:#047857}
+.card h3{margin:0 0 8px;font-size:16.5px}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+.card__quote{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:#475569}
+.insight{margin-top:26px;border-radius:var(--radius);border:1px solid #FDE68A;background:linear-gradient(100deg,#FFFDF5,#FEF3C7 60%,#FEF9EC);padding:26px 30px;display:flex;gap:22px;align-items:flex-start;box-shadow:var(--shadow-sm)}
+.insight__mark{font-size:34px;line-height:1;color:#D97706;font-family:Georgia,serif;font-weight:700;flex:0 0 auto}
+.insight b{display:block;font-size:15px;color:#78350F;margin-bottom:5px}
+.insight p{margin:0;font-size:13.5px;color:#92400E}
+.feature{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;align-items:center;padding:38px 0}
+.feature+.feature{border-top:1px solid var(--line)}
+.feature:nth-child(even) .feature__text{order:2}
+.feature__text h3{font-size:22px;margin:0 0 10px;letter-spacing:-.5px}
+.feature__text p{color:var(--muted);font-size:14px;margin:0 0 18px}
+.feature__tag{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;letter-spacing:.6px;color:var(--blue-deep);background:var(--blue-soft);border-radius:999px;padding:5px 12px;margin-bottom:14px}
+.feature__tag--orange{color:#C2410C;background:var(--orange-soft)}
+.feature__tag--green{color:#047857;background:var(--green)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.checks li{display:flex;gap:10px;font-size:13.5px;color:#334155;align-items:flex-start}
+.checks .tick{flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--green);color:#047857;display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+.checks .cross{background:#FEF2F2;color:#B91C1C}
+.shot{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow-md)}
+.shot figcaption{font-size:11.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line);background:#FCFDFF}
+.table-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
+.table-hint{display:none;margin:10px 0 0;font-size:11.5px;color:#94A3B8;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:12px;letter-spacing:.4px;color:#475569;background:#F8FAFC;padding:14px 18px;border-bottom:1px solid var(--line)}
+tbody td{padding:15px 18px;border-bottom:1px solid #EFF3F8;vertical-align:top;color:#475569}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#FCFDFF}
+td strong{color:var(--ink)}
+.hl{color:var(--blue-deep);font-weight:600}
+.scope{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.scope__col{border-radius:var(--radius);padding:26px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
+.scope__col--in{border-color:#BBF7D0;background:linear-gradient(180deg,#fff,var(--green))}
+.scope__col--out{background:linear-gradient(180deg,#fff,#F8FAFC)}
+.scope__col h3{display:flex;align-items:center;gap:9px;margin:0 0 16px;font-size:16px}
+.scope__col h3 span{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:#DCFCE7;color:#15803D;font-weight:700}
+.scope__col--out h3 span{background:#F1F5F9;color:#64748B}
+.scope ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.scope li{font-size:13px;color:#475569;padding-left:18px;position:relative}
+.scope li::before{content:"";position:absolute;left:0;top:7px;width:6px;height:6px;border-radius:50%;background:#86EFAC}
+.scope__col--out li::before{background:#CBD5E1}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:8px}
+.flow__step{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 14px;box-shadow:var(--shadow-sm);min-height:104px}
+.flow__step b{display:block;font-size:13px;margin-bottom:6px}
+.flow__step small{font-size:11.5px;color:var(--muted);line-height:1.5;display:block}
+.flow__step i{font-style:normal;font-family:var(--mono);font-size:10px;color:#94A3B8}
+.flow__step--key{border-color:#BFDBFE;background:linear-gradient(180deg,#fff,#EFF6FF)}
+.flow__step--ai{border-color:#FDE68A;background:linear-gradient(180deg,#fff,#FFFBEB)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+.panel h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.panel h3 em{font-style:normal;font-size:10.5px;color:#94A3B8;font-family:var(--mono);letter-spacing:.5px}
+.kv{display:grid;gap:11px}
+.kv__row{display:flex;gap:12px;align-items:baseline;padding-bottom:10px;border-bottom:1px dashed #EEF2F7;font-size:13px}
+.kv__row:last-child{border-bottom:0;padding-bottom:0}
+.kv__k{flex:0 0 112px;color:var(--muted);font-size:12px}
+.kv__v{color:#334155}
+.kv__v b{color:var(--ink)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.is-in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.card:hover,.btn:hover{transform:none}}
+@media(max-width:1080px){.hero__grid{grid-template-columns:1fr;gap:36px}.hero__lead{max-width:none}.stage{max-width:760px;margin:0 auto}.flow{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.g3{grid-template-columns:1fr}.scope,.g2{grid-template-columns:1fr}.feature{grid-template-columns:1fr;gap:24px}.feature:nth-child(even) .feature__text{order:0}.nav__links{display:none}section{padding:56px 0}.hero{padding:50px 0 40px}.insight{flex-direction:column;gap:10px}.table-wrap{overflow-x:auto}table{min-width:720px}.table-hint{display:block}}
+@media(max-width:560px){.wrap{width:calc(100% - 32px)}.flow{grid-template-columns:1fr 1fr}.stage__float{display:none}.hero__cta .btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path d="M8 20c4-7 12-3 16-9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="8" cy="20" r="2.4" fill="#fff"/><circle cx="24" cy="11" r="2.8" fill="#F97316"/>
+        </svg>
+      </span>
+      <span class="brand__text"><strong>TripMuse</strong><em>AI 市内行程搭子</em></span>
+    </a>
+    <nav class="nav__links" aria-label="章节导航">
+      <a href="#insight">洞察</a><a href="#mechanism">核心机制</a><a href="#compare">竞品</a>
+      <a href="#scope">边界</a><a href="#architecture">架构</a><a href="#prd">规则</a>
+      <a href="#data">数据</a><a href="#design">设计</a><a href="#metrics">规划</a>
+    </nav>
+    <span class="nav__tag"><span class="dot"></span>V1.0 Demo · 纯前端</span>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">C 端轻量化 AI 行程助手 · 单城市市内规划</p>
+      <h1>AI 先给方案，<span>你来掌控行程</span></h1>
+      <p class="hero__lead">输入城市、天数、人均预算与偏好，一次拿到两套可对比的行程：忠实你原始需求的方案，和更省时省钱的优化方案。风险被清楚标注，但从不替你删掉想去的地方。</p>
+      <div class="hero__pills">
+        <span class="pill"><b>15</b> 座城市</span>
+        <span class="pill"><b>375</b> 个景点</span>
+        <span class="pill"><b>2</b> 套方案并行</span>
+        <span class="pill pill--orange"><b>0</b> 注册 / 后端</span>
+      </div>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="index.html">打开可运行 Demo
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn--ghost" href="#mechanism">查看核心机制</a>
+      </div>
+      <p class="hero__note">无需构建、无需后端；未配置 API Key 时自动进入本地演示模式，离线也能完整演示。</p>
+    </div>
+    <div class="stage">
+      <div class="stage__glow" aria-hidden="true"></div>
+      <div class="frame">
+        <div class="frame__bar"><i></i><i></i><i></i><span class="frame__url">tripmuse / #/result/demo-changsha</span></div>
+        <img src="assets/result-desktop.png" alt="TripMuse 结果页：双方案并行、风险提示与景点卡片" width="1440" height="1100" />
+      </div>
+      <span class="stage__float stage__float--risk">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5 14 13H2L8 2.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 6v3.2M8 11.2v.2" stroke="currentColor" stroke-width="1.5"/></svg>
+        风险只提示，不拦截
+      </span>
+      <span class="stage__float stage__float--drag">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6h8M4 10h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        卡片可跨天拖拽
+      </span>
+    </div>
+  </div>
+</section>
+
+<section id="insight">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">01 / INSIGHT</span>
+      <p class="eyebrow">问题不在生成能力，在决策权</p>
+      <h2>AI 总想替用户做「正确」的决定，<br />但旅行偏好往往不是一道判断题。</h2>
+      <p>自助游用户长期依赖零散攻略，信息碎片化、筛选成本高；现有 AI 行程工具则走向另一个极端：单向输出一套刚性行程，遇到极限需求就拒绝或自动删减。</p>
+    </div>
+    <div class="grid g3">
+      <article class="card reveal">
+        <span class="card__ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v12H3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M7 4v12" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
+        <h3>攻略碎片化</h3>
+        <p>多平台信息分散，景点耗时、花费、避坑信息零散，整合耗时久。</p>
+        <div class="card__quote">用户要的是可执行的行程，不是又一份收藏夹。</div>
+      </article>
+      <article class="card reveal">
+        <span class="card__ico card__ico--orange"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M6 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 16h12" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        <h3>方案刚性</h3>
+        <p>只输出单一方案，结果不可编辑、不可对比，AI 直接替用户取舍。</p>
+        <div class="card__quote">「正确」不等于「想要」，删掉的是用户的主动选择。</div>
+      </article>
+      <article class="card reveal">
+        <span class="card__ico card__ico--green"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 16 5v5c0 3.6-2.6 6.4-6 7.5-3.4-1.1-6-3.9-6-7.5V5l6-2.5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 10l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span>
+        <h3>风险不透明</h3>
+        <p>预算超支、单日景点过载不提前告知，或者直接拦截用户需求。</p>
+        <div class="card__quote">把风险讲清楚，比替用户否决更有价值。</div>
+      </article>
+    </div>
+    <div class="insight reveal">
+      <span class="insight__mark">“</span>
+      <div>
+        <b>核心设计主张：AI 是辅助，决策权还给用户。</b>
+        <p>产品职责不是生成一份「最合理」的行程，而是同时给出「你想要的」和「更省时省钱的」两个参照，把预算、密度、赶路压力这些客观风险透明化，最终由用户决定。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="mechanism">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">02 / MECHANISM</span>
+      <p class="eyebrow">三个机制，构成一套交互范式</p>
+      <h2>双方案并行、弱提醒不拦截、<br />可拖拽编辑与局部 AI 微调。</h2>
+      <p>不是三个独立功能，而是同一条原则的三次落地：生成阶段给参照，判断阶段给信息，编辑阶段保护用户的劳动。</p>
+    </div>
+
+    <div class="feature reveal">
+      <div class="feature__text">
+        <span class="feature__tag">机制 01 · 双方案并行</span>
+        <h3>一次生成，两套可对比的行程</h3>
+        <p>同一次请求返回 <strong>方案 A 原始忠实方案</strong> 与 <strong>方案 B AI 优化方案</strong>。两套方案共享同一份用户输入与景点库上下文，口径一致，也节省一半调用成本。</p>
+        <ul class="checks">
+          <li><span class="tick">A</span><span><b>原始忠实方案</b>：严格按偏好与节奏输出，即使单日超过 5 个景点、总花费超预算，也不主动删减。</span></li>
+          <li><span class="tick">B</span><span><b>AI 优化方案</b>：相同偏好下顺化路线，单日景点 ≤ 4，总花费尽量落在预算内。</span></li>
+          <li><span class="tick">✓</span><span>两套方案完全独立，修改任意一套都不影响另一套。</span></li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="assets/result-desktop.png" alt="双方案结果页：左栏原始方案、右栏浅绿优化方案" loading="lazy" />
+        <figcaption>真实运行截图 · 长沙 3 天 / 预算 ¥600 / 特种兵：方案 A 18 个景点，方案 B 12 个景点</figcaption>
+      </figure>
+    </div>
+
+    <div class="feature reveal">
+      <div class="feature__text">
+        <span class="feature__tag feature__tag--orange">机制 02 · 弱提醒不拦截</span>
+        <h3>风险由前端算，用户自己拍板</h3>
+        <p>拿到方案后前端自行遍历计算，不交给模型判断，保证每次口径一致。命中规则只在顶部展示黄色提示条，<strong>不阻断生成、不修改内容</strong>。</p>
+        <ul class="checks">
+          <li><span class="tick">!</span><span>某天景点数 &gt; 5 →「单日景点超过 5 个，打卡密度高，赶路压力较大」</span></li>
+          <li><span class="tick">!</span><span>方案总花费 &gt; 人均预算 → 明确提示超出金额</span></li>
+          <li><span class="tick">✓</span><span>提示条可关闭，关闭后方案照常使用；附「查看优化方案」锚点跳转</span></li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="frame__bar"><i></i><i></i><i></i><span class="frame__url">风险提示条 · 实测文案</span></div>
+        <div style="padding:22px 22px 8px;background:#fff">
+          <div style="border:1px solid #FDE68A;background:#FEF3C7;border-radius:12px;padding:16px 110px 16px 48px;position:relative;color:#92400E;font-size:13px;line-height:1.75">
+            <span style="position:absolute;left:16px;top:15px;width:20px;height:20px;color:#D97706">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v5M12 17v.6" stroke="currentColor" stroke-width="1.9"/></svg>
+            </span>
+            <b style="display:block;color:#78350F;margin-bottom:4px">温馨提示</b>
+            方案 A：Day 1、Day 2、Day 3 单日景点超过 5 个，打卡密度高，赶路压力较大。你依然可以继续使用，也可以参考右侧优化方案。
+            <span style="position:absolute;right:30px;top:50%;transform:translateY(-50%);color:#92400E;font-weight:600;font-size:12px;white-space:nowrap">查看优化方案</span>
+            <span style="position:absolute;right:12px;top:13px;color:#A16207;font-size:14px">×</span>
+          </div>
+          <p style="font-size:11.5px;color:#94A3B8;margin:14px 2px 16px">提示由 computeRisk() 在前端按天聚合，多天拥挤会合并为一条，不重复刷屏。</p>
+        </div>
+      </figure>
+    </div>
+
+    <div class="feature reveal">
+      <div class="feature__text">
+        <span class="feature__tag feature__tag--green">机制 03 · 拖拽 + 局部微调</span>
+        <h3>保护用户的编辑成本</h3>
+        <p>景点卡片基于 SortableJS 支持同天排序与跨天移动，拖完立即标记「用户已自定义调整」并写回本地。此后 AI 只优化内容，不碰结构。</p>
+        <ul class="checks">
+          <li><span class="tick">✓</span><span>允许模型修改：预估时长、预估花费、避坑贴士、附近美食</span></li>
+          <li><span class="tick cross">×</span><span>严禁：新增 / 删除景点、改日期分配、改顺序、改 dayNo</span></li>
+          <li><span class="tick">✓</span><span>前端按 dayIndex / spotIndex 合并，模型越界也不会进入最终结果</span></li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="frame__bar"><i></i><i></i><i></i><span class="frame__url">局部微调的字段约束</span></div>
+        <div style="padding:22px;background:#fff">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div style="border:1px solid #BBF7D0;background:#ECFDF5;border-radius:12px;padding:14px">
+              <b style="font-size:12px;color:#047857;letter-spacing:.3px">ALLOW · 可覆盖</b>
+              <div style="margin-top:10px;display:grid;gap:7px;font-family:var(--mono);font-size:11.5px;color:#065F46">
+                <span>duration</span><span>cost</span><span>tips</span><span>foodNearby</span>
+              </div>
+            </div>
+            <div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:12px;padding:14px">
+              <b style="font-size:12px;color:#B91C1C;letter-spacing:.3px">DENY · 结构锁定</b>
+              <div style="margin-top:10px;display:grid;gap:7px;font-family:var(--mono);font-size:11.5px;color:#991B1B">
+                <span>days[].dayNo</span><span>spots 增删</span><span>日期分配</span><span>景点顺序</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:14px;border:1px dashed #CBD5E1;border-radius:10px;padding:12px 14px;font-size:11.5px;color:#64748B;background:#F8FAFC">
+            合并策略：以原方案为骨架 → 按 index 定位 → 仅覆盖四个内容字段 → 顺序与结构保持原样。
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+<section id="compare">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">03 / COMPETITION</span>
+      <p class="eyebrow">差异化不在生成，而在交互</p>
+      <h2>和四类现有方案比，<br />TripMuse 把「选择权」放回用户手里。</h2>
+      <p>竞品分析基于说明书 1.3 的结论：OTA 强在交易闭环，通用大模型强在自由，攻略强在真实，小众工具强在拖拽，但都缺少「保留不合理方案 + 风险透明」的组合。</p>
+    </div>
+    <div class="table-wrap reveal">
+      <table>
+        <thead><tr><th style="width:20%">竞品类型</th><th style="width:24%">优势</th><th style="width:30%">短板</th><th>TripMuse 差异化</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>OTA 平台 AI 行程</strong><br /><small style="color:#94A3B8">携程 / 飞猪</small></td>
+            <td>可联动酒店、车票预订，POI 数据量大</td>
+            <td>行程逻辑强约束，编辑链路繁琐，偏商业化转化，不支持保留不合理方案</td>
+            <td class="hl">双方案并行 + 弱提醒不拦截；剥离预订链路，聚焦规划体验本身</td>
+          </tr>
+          <tr>
+            <td><strong>通用大模型直接提问</strong><br /><small style="color:#94A3B8">ChatGPT / 豆包</small></td>
+            <td>自由度高，输入灵活</td>
+            <td>纯文本输出，没有结构化看板，不能拖拽，无内置景点库，容易编造景点</td>
+            <td class="hl">内置标准化景点库 + 可视化拖拽看板 + 结构化卡片</td>
+          </tr>
+          <tr>
+            <td><strong>攻略社区</strong><br /><small style="color:#94A3B8">小红书 / 马蜂窝</small></td>
+            <td>真实用户种草，贴士接地气</td>
+            <td>无结构化行程，不能按预算偏好自动适配，对比多篇攻略成本极高</td>
+            <td class="hl">AI 自动结构化输出两套方案，自带避坑贴士与花费预估</td>
+          </tr>
+          <tr>
+            <td><strong>小众行程规划工具</strong></td>
+            <td>拖拽体验不错</td>
+            <td>缺少 AI 生成能力，需要用户从零手动搭建行程</td>
+            <td class="hl">AI 作为起点生成初稿，拖拽作为二次创作，两者结合</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-hint">左右滑动查看完整对比</p>
+  </div>
+</section>
+
+<section id="scope">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">04 / SCOPE</span>
+      <p class="eyebrow">先划清不做什么</p>
+      <h2>把精力全部留给核心体验。</h2>
+      <p>V1.0 是验证交互范式的 Demo，不是大而全的旅行平台。边界写得越清楚，产品判断越容易被检验。</p>
+    </div>
+    <div class="scope">
+      <div class="scope__col scope__col--in reveal">
+        <h3><span>✓</span>包含 · 开发范围</h3>
+        <ul>
+          <li>单城市市内规划，内置 15 城静态景点库（每城 25 个）</li>
+          <li>城市、天数、人均预算、偏好、节奏、备注的表单录入</li>
+          <li>一次调用并行输出原始方案与优化方案</li>
+          <li>前端本地校验单日景点数与总预算，黄色弱提醒</li>
+          <li>按天分组卡片看板，同天排序与跨天拖拽</li>
+          <li>基于当前方案的局部 AI 微调，不改结构</li>
+          <li>响应式布局：PC 双栏 / 移动端单栏堆叠</li>
+          <li>LocalStorage 持久化历史行程与完整方案</li>
+          <li>首页、结果页、历史页三个视图</li>
+          <li>LLM 对接，预留 OpenAI 兼容 API 配置</li>
+        </ul>
+      </div>
+      <div class="scope__col scope__col--out reveal">
+        <h3><span>×</span>不包含 · 严禁开发</h3>
+        <ul>
+          <li>多城市串联、跨城市交通规划、城际路线</li>
+          <li>高德 / 百度地图 POI、导航与地图底图</li>
+          <li>酒店、门票、车票预订接口与支付链路</li>
+          <li>云端账号、登录注册、跨设备同步</li>
+          <li>用户评论、景点评分社区、UGC 内容</li>
+          <li>实时天气、节假日人流预测</li>
+          <li>用户自由新增自定义景点</li>
+          <li>分享图片导出、PDF 导出</li>
+          <li>后端服务、数据库、服务器部署</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">05 / ARCHITECTURE</span>
+      <p class="eyebrow">纯前端 SPA，零构建链路</p>
+      <h2>从表单到存档，一条链路跑通。</h2>
+      <p>HTML + CSS + 原生 JavaScript，Hash 路由，不依赖框架与打包工具；数据与拖拽库全部本地化，离线可运行。</p>
+    </div>
+    <div class="flow reveal">
+      <div class="flow__step"><i>01</i><b>表单录入</b><small>城市 / 天数 / 预算 / 偏好 / 节奏 / 备注</small></div>
+      <div class="flow__step"><i>02</i><b>本地校验</b><small>城市必选、1–7 天、预算 &gt; 0、偏好 ≥ 1</small></div>
+      <div class="flow__step"><i>03</i><b>读取景点库</b><small>fetch JSON，file:// 回退内置数据脚本</small></div>
+      <div class="flow__step flow__step--ai"><i>04</i><b>调用 LLM</b><small>注入景点库 + 双方案 Prompt + JSON 强约束</small></div>
+      <div class="flow__step flow__step--key"><i>05</i><b>校验与风险</b><small>白名单过滤、结构归一化、前端风险计算</small></div>
+      <div class="flow__step"><i>06</i><b>渲染与存档</b><small>双栏看板 → 拖拽 / 微调 → LocalStorage</small></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="panel reveal">
+        <h3>代码分层 <em>6 个脚本，职责单一</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">app.js</span><span class="kv__v">路由、表单、渲染、风险、微调、历史</span></div>
+          <div class="kv__row"><span class="kv__k">llm.js</span><span class="kv__v">两套 Prompt、请求封装、JSON 容错、结构归一化、演示模式</span></div>
+          <div class="kv__row"><span class="kv__k">storage.js</span><span class="kv__v">LocalStorage 读写与 20 条上限</span></div>
+          <div class="kv__row"><span class="kv__k">drag.js</span><span class="kv__v">Sortable 分组、拖拽态、跨天移动</span></div>
+          <div class="kv__row"><span class="kv__k">city-spots-data.js</span><span class="kv__v">file:// 场景的数据兜底</span></div>
+          <div class="kv__row"><span class="kv__k">vendor/</span><span class="kv__v">SortableJS 1.15.6 本地化，无 CDN 依赖</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>路由与状态 <em>Hash 路由</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">#/home</span><span class="kv__v">默认页，回填最近一次表单</span></div>
+          <div class="kv__row"><span class="kv__k">#/result/&lt;id&gt;</span><span class="kv__v">按 id 从本地历史加载，可继续编辑</span></div>
+          <div class="kv__row"><span class="kv__k">#/history</span><span class="kv__v">列表、打开、删除；最多 20 条</span></div>
+          <div class="kv__row"><span class="kv__k">加载态</span><span class="kv__v">全屏浮层 + 三段进度文案，按钮禁用防重复提交</span></div>
+          <div class="kv__row"><span class="kv__k">失败态</span><span class="kv__v">接口 / 解析失败自动回退演示模式，页面不崩溃</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.rules{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.rule-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rule-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:flex-start;font-size:13px;color:#475569}
+.rule-list i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.5px;border-radius:6px;padding:2px 7px;margin-top:1px;white-space:nowrap}
+.tag-allow{background:var(--green);color:#047857}
+.tag-deny{background:#FEF2F2;color:#B91C1C}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px 18px;box-shadow:var(--shadow-sm)}
+.stat b{display:block;font-size:26px;letter-spacing:-1px;color:var(--blue-deep);line-height:1.2}
+.stat small{font-size:11.5px;color:var(--muted)}
+.city-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.city-chips span{font-size:12px;color:#334155;background:#F8FAFC;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+.city-chips span:first-child{background:var(--blue-soft);border-color:#BFDBFE;color:var(--blue-deep)}
+.bars{display:grid;gap:12px;margin-top:6px}
+.bar{display:grid;grid-template-columns:64px 1fr 42px;gap:10px;align-items:center;font-size:12px}
+.bar__label{color:#475569}
+.bar__track{height:9px;border-radius:6px;background:#EEF2F7;overflow:hidden}
+.bar__fill{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#60A5FA,var(--blue-deep))}
+.bar:nth-child(2) .bar__fill{background:linear-gradient(90deg,#FDBA74,var(--orange))}
+.bar:nth-child(3) .bar__fill{background:linear-gradient(90deg,#6EE7B7,#059669)}
+.bar:nth-child(5) .bar__fill{background:linear-gradient(90deg,#FCD34D,#D97706)}
+.bar:nth-child(6) .bar__fill{background:linear-gradient(90deg,#A5B4FC,#4F46E5)}
+.bar:nth-child(7) .bar__fill{background:linear-gradient(90deg,#CBD5E1,#64748B)}
+.bar__num{font-family:var(--mono);color:#94A3B8;text-align:right;font-size:11px}
+.footnote{font-size:11.5px;color:#94A3B8;margin-top:12px}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.swatch{border-radius:12px;border:1px solid var(--line);overflow:hidden;background:#fff}
+.swatch__color{height:64px}
+.swatch__meta{padding:9px 11px;border-top:1px solid var(--line)}
+.swatch__meta b{display:block;font-size:11.5px}
+.swatch__meta small{font-family:var(--mono);font-size:10.5px;color:#94A3B8}
+.design-list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.design-list li{font-size:13px;color:#475569;display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed #EEF2F7;padding-bottom:9px}
+.design-list span{color:#94A3B8;font-family:var(--mono);font-size:11px}
+.code{background:#0F172A;color:#CBD5E1;border-radius:var(--radius);padding:24px 26px;font-family:var(--mono);font-size:12.5px;line-height:1.85;overflow:auto;box-shadow:var(--shadow-md);border:1px solid #1E293B}
+.code .k{color:#93C5FD}.code .s{color:#A7F3D0}.code .c{color:#64748B}.code .p{color:#FCA5A5}
+.metric{display:flex;gap:14px;align-items:flex-start}
+.metric__no{font-family:var(--mono);font-size:11px;color:var(--blue-deep);background:var(--blue-soft);border-radius:9px;padding:5px 9px;flex:0 0 auto}
+.metric b{display:block;font-size:13.5px;margin-bottom:3px}
+.metric p{margin:0;font-size:12.5px;color:var(--muted)}
+.roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+.road{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 18px;box-shadow:var(--shadow-sm)}
+.road__v{font-family:var(--mono);font-size:11px;color:#94A3B8}
+.road b{display:block;font-size:14px;margin:6px 0 8px}
+.road p{margin:0;font-size:12px;color:var(--muted)}
+.road--now{border-color:#BFDBFE;background:linear-gradient(180deg,#fff,#EFF6FF)}
+.road--now .road__v{color:var(--blue-deep)}
+.badge-now{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.5px;color:#fff;background:var(--blue);border-radius:5px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.phone{max-width:340px;margin:0 auto;border-radius:30px;border:1px solid #D7E1EC;background:#fff;padding:9px;box-shadow:var(--shadow-md)}
+.phone__screen{border-radius:23px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.phone__screen img{width:100%}
+.gallery__cap{text-align:center;font-size:12px;color:var(--muted);margin-top:12px}
+footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:30px;background:rgba(255,255,255,.6)}
+.footer__grid{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:flex-start}
+.footer__links{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.footer__links a{border-bottom:1px solid transparent;padding-bottom:2px}
+.footer__links a:hover{color:var(--blue-deep);border-color:#BFDBFE}
+.footer__note{font-size:11.5px;color:#94A3B8;max-width:520px;margin-top:14px;line-height:1.7}
+@media(max-width:900px){.rules,.gallery{grid-template-columns:1fr}.stat-strip{grid-template-columns:repeat(2,1fr)}.roadmap{grid-template-columns:repeat(2,1fr)}.swatches{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.design-list{grid-template-columns:1fr}.roadmap{grid-template-columns:1fr}}
+</style>
+
+<section id="prd">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">06 / RULES</span>
+      <p class="eyebrow">把关键规则写死在前端</p>
+      <h2>生成可以交给 AI，<br />校验与风险必须可复现。</h2>
+      <p>表单校验、风险判定、微调合并都在前端完成。模型只负责内容，规则负责稳定性。</p>
+    </div>
+    <div class="rules">
+      <div class="panel reveal">
+        <h3>表单校验 <em>阻断无效提交</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">城市</span><span class="kv__v"><b>必选</b>，选项来自 15 城景点库</span></div>
+          <div class="kv__row"><span class="kv__k">天数</span><span class="kv__v"><b>1 ≤ day ≤ 7</b>，非数字 / 0 / 负数禁止提交</span></div>
+          <div class="kv__row"><span class="kv__k">预算</span><span class="kv__v"><b>必须 &gt; 0</b>，用于本地风险校验与方案 B 控本</span></div>
+          <div class="kv__row"><span class="kv__k">偏好</span><span class="kv__v"><b>至少 1 项</b>（打卡 / 美食 / 徒步 / 休闲）</span></div>
+          <div class="kv__row"><span class="kv__k">备注</span><span class="kv__v">可选，≤ 200 字，实时计数</span></div>
+          <div class="kv__row"><span class="kv__k">反馈</span><span class="kv__v">文字错误 + 轻提示 + 聚焦输入，不使用阻塞弹窗</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>风险与微调 <em>确定性规则</em></h3>
+        <ul class="rule-list">
+          <li><i class="tag-deny">风险</i><span>单日景点数 &gt; 5 → 提示打卡密度高、赶路压力大，多天合并为一条</span></li>
+          <li><i class="tag-deny">风险</i><span>方案总花费 &gt; 人均预算 → 提示具体超出金额</span></li>
+          <li><i class="tag-allow">提示</i><span>黄色弱提醒可关闭，不阻断生成、不删改景点</span></li>
+          <li><i class="tag-allow">允许</i><span>微调仅覆盖 duration / cost / tips / foodNearby</span></li>
+          <li><i class="tag-deny">禁止</i><span>新增、删除、改日期、改顺序、改 dayNo</span></li>
+          <li><i class="tag-allow">保障</i><span>按 index 合并，模型越界不影响最终结构</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid g2 reveal" style="margin-top:18px">
+      <div class="panel">
+        <h3>JSON 容错链路 <em>三层兜底</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">解析层</span><span class="kv__v">BOM、```json 围栏、首尾大括号、行内 // 注释、尾随逗号</span></div>
+          <div class="kv__row"><span class="kv__k">结构层</span><span class="kv__v">数值兜底、天数截断、空天丢弃、同方案景点去重</span></div>
+          <div class="kv__row"><span class="kv__k">业务层</span><span class="kv__v">库外景点白名单过滤；仍失败则回退本地演示模式</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>接口调用 <em>OpenAI 兼容</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">端点</span><span class="kv__v">POST {baseUrl}/chat/completions，Bearer Key</span></div>
+          <div class="kv__row"><span class="kv__k">格式约束</span><span class="kv__v">response_format: json_object；不支持时自动去字段重试</span></div>
+          <div class="kv__row"><span class="kv__k">超时</span><span class="kv__v">90 秒 AbortController</span></div>
+          <div class="kv__row"><span class="kv__k">默认</span><span class="kv__v">DeepSeek · deepseek-chat</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">07 / DATA</span>
+      <p class="eyebrow">静态库是取舍，不是妥协</p>
+      <h2>15 城 / 375 个真实景点，<br />作为 AI 的唯一数据源。</h2>
+      <p>不接地图 POI：Demo 要验证交互范式，不是数据规模。静态库稳定、可控、零鉴权，也能从输入侧抑制模型编造景点。</p>
+    </div>
+    <div class="stat-strip reveal">
+      <div class="stat"><b>15</b><small>城市</small></div>
+      <div class="stat"><b>375</b><small>景点记录</small></div>
+      <div class="stat"><b>7</b><small>标签类型</small></div>
+      <div class="stat"><b>25</b><small>每城固定景点数</small></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel reveal">
+        <h3>覆盖城市 <em>按数据文件顺序</em></h3>
+        <div class="city-chips">
+          <span>成都</span><span>西安</span><span>重庆</span><span>杭州</span><span>苏州</span>
+          <span>厦门</span><span>青岛</span><span>长沙</span><span>广州</span><span>南京</span>
+          <span>大理</span><span>洛阳</span><span>北京</span><span>南昌</span><span>哈尔滨</span>
+        </div>
+        <h3 style="margin-top:22px">字段结构 <em>spotList[]</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">name</span><span class="kv__v">景点名称，AI 输出必须与库内精确匹配</span></div>
+          <div class="kv__row"><span class="kv__k">duration</span><span class="kv__v">预估游览时长（小时），不含交通</span></div>
+          <div class="kv__row"><span class="kv__k">cost</span><span class="kv__v">人均预估花费（元），0 表示免费</span></div>
+          <div class="kv__row"><span class="kv__k">tags</span><span class="kv__v">打卡 / 美食 / 徒步 / 休闲 / 人文 / 夜景 / 热闹 / 安静</span></div>
+          <div class="kv__row"><span class="kv__k">tips</span><span class="kv__v">避坑贴士，建议 50 字以内</span></div>
+          <div class="kv__row"><span class="kv__k">foodNearby</span><span class="kv__v">附近美食推荐</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>标签分布 <em>一景多标签，比例不可相加</em></h3>
+        <div class="bars">
+          <div class="bar"><span class="bar__label">打卡</span><span class="bar__track"><i class="bar__fill" style="width:70.9%"></i></span><span class="bar__num">266</span></div>
+          <div class="bar"><span class="bar__label">安静</span><span class="bar__track"><i class="bar__fill" style="width:58.4%"></i></span><span class="bar__num">219</span></div>
+          <div class="bar"><span class="bar__label">休闲</span><span class="bar__track"><i class="bar__fill" style="width:42.1%"></i></span><span class="bar__num">158</span></div>
+          <div class="bar"><span class="bar__label">热闹</span><span class="bar__track"><i class="bar__fill" style="width:41.6%"></i></span><span class="bar__num">156</span></div>
+          <div class="bar"><span class="bar__label">人文</span><span class="bar__track"><i class="bar__fill" style="width:34.7%"></i></span><span class="bar__num">130</span></div>
+          <div class="bar"><span class="bar__label">徒步</span><span class="bar__track"><i class="bar__fill" style="width:16.5%"></i></span><span class="bar__num">62</span></div>
+          <div class="bar"><span class="bar__label">美食</span><span class="bar__track"><i class="bar__fill" style="width:14.7%"></i></span><span class="bar__num">55</span></div>
+          <div class="bar"><span class="bar__label">夜景</span><span class="bar__track"><i class="bar__fill" style="width:7.7%"></i></span><span class="bar__num">29</span></div>
+        </div>
+        <p class="footnote">客观限制：美食标签分布不均衡（重庆 1、杭州 1、厦门 2、长沙 8）。选择「美食」偏好时部分城市可匹配景点偏少，产品通过备注与附近美食字段补充，不虚构景点。</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="design">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">08 / DESIGN</span>
+      <p class="eyebrow">清新旅行感，信息分层清晰</p>
+      <h2>不厚重、不商务，<br />让风险提示比装饰更显眼。</h2>
+      <p>色彩、圆角、阴影与动效全部围绕一件事：让用户先看到风险与方案差异，再看到细节。所有色值来自说明书第 10 节。</p>
+    </div>
+    <div class="swatches reveal">
+      <div class="swatch"><div class="swatch__color" style="background:#3B82F6"></div><div class="swatch__meta"><b>品牌蓝</b><small>#3B82F6</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#F97316"></div><div class="swatch__meta"><b>暖橙</b><small>#F97316</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#ECFDF5"></div><div class="swatch__meta"><b>优化底色</b><small>#ECFDF5</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#FEF3C7"></div><div class="swatch__meta"><b>风险提示</b><small>#FEF3C7 / #D97706</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#F8FAFC;border-bottom:1px solid #E2E8F0"></div><div class="swatch__meta"><b>页面背景</b><small>#F8FAFC</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#FFFFFF"></div><div class="swatch__meta"><b>卡片背景</b><small>#FFFFFF</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#1E293B"></div><div class="swatch__meta"><b>正文</b><small>#1E293B</small></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#64748B"></div><div class="swatch__meta"><b>辅助文字</b><small>#64748B</small></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="panel reveal">
+        <h3>组件规范 <em>来自说明书 10.3</em></h3>
+        <div class="kv">
+          <div class="kv__row"><span class="kv__k">按钮</span><span class="kv__v">主按钮圆角 8px、主色填充、hover 加深；次按钮白底 + 主色边框</span></div>
+          <div class="kv__row"><span class="kv__k">景点卡片</span><span class="kv__v">圆角 12px、白底、轻阴影；拖拽时半透明 + 边框高亮</span></div>
+          <div class="kv__row"><span class="kv__k">双方案面板</span><span class="kv__v">左侧白色 + 灰色「原始需求」；右侧浅绿 + 橙色「AI 推荐优化」</span></div>
+          <div class="kv__row"><span class="kv__k">风险条</span><span class="kv__v">黄色背景、左侧警示图标、右侧关闭；末尾「查看优化方案」</span></div>
+          <div class="kv__row"><span class="kv__k">表单</span><span class="kv__v">输入框圆角 8px，focus 主色描边；移动端高度 ≥ 44px</span></div>
+        </div>
+      </div>
+      <div class="panel reveal">
+        <h3>响应式与动效 <em>断点来自说明书 10.4</em></h3>
+        <ul class="design-list">
+          <li>PC 双栏<span>≥ 1024px</span></li>
+          <li>平板双栏缩距<span>768–1023px</span></li>
+          <li>手机单栏堆叠<span>&lt; 768px</span></li>
+          <li>表单居中宽度<span>600px</span></li>
+          <li>拖拽反馈<span>半透明 + 高亮</span></li>
+          <li>加载反馈<span>轨道动画 + 进度文案</span></li>
+          <li>动效降级<span>prefers-reduced-motion</span></li>
+          <li>可访问性<span>aria-label / aria-live</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="storage">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">09 / STORAGE</span>
+      <p class="eyebrow">本地优先，无需注册</p>
+      <h2>四个 Key，装下整趟行程。</h2>
+      <p>历史行程、最近表单、API Key 与接口配置全部写入 LocalStorage。不做账号体系，也就没有跨设备同步的承诺。</p>
+    </div>
+    <div class="grid g2">
+      <pre class="code reveal"><span class="c">// 历史行程数组，最多 20 条</span>
+<span class="k">tripmuse_history</span> = [
+  {
+    <span class="s">"id"</span>: <span class="s">"时间戳唯一 ID"</span>,
+    <span class="s">"createTime"</span>: <span class="s">"2026-11-02 21:15"</span>,
+    <span class="s">"city"</span>: <span class="s">"长沙"</span>, <span class="s">"days"</span>: 3, <span class="s">"budget"</span>: 600,
+    <span class="s">"tags"</span>: [<span class="s">"打卡"</span>], <span class="s">"pace"</span>: <span class="s">"特种兵"</span>,
+    <span class="s">"note"</span>: <span class="s">"想多逛，不怕累"</span>,
+    <span class="s">"planA"</span>: { name, risk, days[] },
+    <span class="s">"planB"</span>: { name, risk, days[] },
+    <span class="s">"userEdited"</span>: <span class="p">false</span>
+  }
+]
+
+<span class="c">// 最近一次表单，用于返回后回填</span>
+<span class="k">tripmuse_last_form</span> = { city, days, budget, tags, pace, note }
+
+<span class="c">// 本机密钥，浏览器直连，不经过中转</span>
+<span class="k">tripmuse_api_key</span> = <span class="s">"sk-..."</span>
+
+<span class="c">// 扩展项：适配任意 OpenAI 兼容服务</span>
+<span class="k">tripmuse_llm_config</span> = { baseUrl, model }</pre>
+      <div class="storage-notes reveal">
+        <div class="panel">
+          <h3>写入时机 <em>自动保存</em></h3>
+          <div class="kv">
+            <div class="kv__row"><span class="kv__k">生成成功</span><span class="kv__v">新行程插入最前，超过 20 条移除最旧</span></div>
+            <div class="kv__row"><span class="kv__k">拖拽结束</span><span class="kv__v">重建方案结构并更新 <b>userEdited</b></span></div>
+            <div class="kv__row"><span class="kv__k">AI 微调后</span><span class="kv__v">写回四个内容字段，结构与顺序不变</span></div>
+            <div class="kv__row"><span class="kv__k">删除历史</span><span class="kv__v">确认后即时同步，不可恢复</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>失败与隐私 <em>边界说明</em></h3>
+          <div class="kv">
+            <div class="kv__row"><span class="kv__k">写入失败</span><span class="kv__v">隐私模式或配额写满不崩溃，提示保存失败</span></div>
+            <div class="kv__row"><span class="kv__k">密钥范围</span><span class="kv__v">仅存本机，适合个人 Demo；正式产品需服务端代理</span></div>
+            <div class="kv__row"><span class="kv__k">同步能力</span><span class="kv__v">无跨设备同步，换浏览器即看不到旧记录</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="metrics">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">10 / METRICS &amp; ROADMAP</span>
+      <p class="eyebrow">Demo 阶段看什么</p>
+      <h2>不追生成速度，<br />追「用户是否愿意动手」。</h2>
+      <p>以下为说明书定义的三项可观测指标。当前 Demo 没有埋点上报，它们是后续接入统计时的口径，不代表已有数据。</p>
+    </div>
+    <div class="grid g3">
+      <div class="panel reveal"><div class="metric"><span class="metric__no">01</span><div><b>修改率</b><p>生成后进行拖拽编辑的行程占比。越高说明 AI 是起点，而不是终点。</p></div></div></div>
+      <div class="panel reveal"><div class="metric"><span class="metric__no">02</span><div><b>方案选择倾向</b><p>看到风险提醒后，保留原始方案与切换优化方案的比例。</p></div></div></div>
+      <div class="panel reveal"><div class="metric"><span class="metric__no">03</span><div><b>局部微调使用率</b><p>手动修改后触发 AI 微调的比例，反映二次创作能力的认可度。</p></div></div></div>
+    </div>
+    <div class="roadmap reveal">
+      <div class="road road--now"><span class="road__v">V1.0 <span class="badge-now">当前交付</span></span><b>核心范式验证</b><p>15 城静态库、双方案、拖拽编辑、局部微调、本地存储、响应式。</p></div>
+      <div class="road"><span class="road__v">V1.5</span><b>补齐创作能力</b><p>自定义景点、行程导出图片 / PDF、偏好记忆。</p></div>
+      <div class="road"><span class="road__v">V2.0</span><b>接入真实数据</b><p>地图 POI 接口、多城串联、账号与云端同步。</p></div>
+      <div class="road"><span class="road__v">V2.5</span><b>形成交易闭环</b><p>本地生活票务，打通种草 → 规划 → 预订。</p></div>
+    </div>
+    <p class="footnote reveal">后续版本仅作为迭代思路表达，不在 V1.0 开发与交付范围内。</p>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="num">11 / SCREENS</span>
+      <p class="eyebrow">真实运行截图，非设计稿</p>
+      <h2>三个页面，一条完整的体验链路。</h2>
+      <p>截图来自本地实际运行：长沙 3 天、预算 ¥600、打卡偏好、特种兵节奏，数据由演示模式生成。</p>
+    </div>
+    <div class="grid g2">
+      <figure class="shot reveal">
+        <div class="frame__bar"><i></i><i></i><i></i><span class="frame__url">#/home · 需求录入</span></div>
+        <img src="assets/home-desktop.png" alt="TripMuse 首页：需求录入表单" loading="lazy" />
+        <figcaption>首页：双栏 Hero + 表单，最近一次需求自动回填</figcaption>
+      </figure>
+      <figure class="shot reveal">
+        <div class="frame__bar"><i></i><i></i><i></i><span class="frame__url">#/history · 本地存档</span></div>
+        <img src="assets/history-desktop.png" alt="TripMuse 历史行程页：三张本地行程卡片" loading="lazy" />
+        <figcaption>历史页：城市、天数、预算、两套方案景点数与创建时间</figcaption>
+      </figure>
+    </div>
+    <div class="gallery" style="margin-top:26px">
+      <div class="reveal">
+        <div class="phone"><div class="phone__screen"><img src="assets/home-mobile.png" alt="TripMuse 移动端首页" loading="lazy" /></div></div>
+        <p class="gallery__cap">移动端 390px · 首页表单全宽、分段按钮横排</p>
+      </div>
+      <div class="reveal">
+        <div class="phone"><div class="phone__screen"><img src="assets/result-mobile.png" alt="TripMuse 移动端结果页" loading="lazy" /></div></div>
+        <p class="gallery__cap">移动端 390px · 结果页单栏堆叠，风险条与方案 A 完整可见</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="close">
+  <div class="wrap">
+    <div class="insight reveal" style="border-color:#BFDBFE;background:linear-gradient(100deg,#F8FAFF,#EFF6FF 62%,#FFF7ED)">
+      <span class="insight__mark" style="color:var(--blue)">“</span>
+      <div>
+        <b style="color:#1E3A8A">这个项目不是为了炫技术，而是在验证一种更尊重用户的 AI 交互方式。</b>
+        <p style="color:#334155">B 端 AI 追求确定性与决策质量，C 端 AI 要包容主观偏好、允许「不理性」的选择。TripMuse 把风险讲清楚，把决定权留给用户——这就是它和普通 AI 行程 Demo 最大的不同。</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand__mark">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M8 20c4-7 12-3 16-9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="8" cy="20" r="2.4" fill="#fff"/><circle cx="24" cy="11" r="2.8" fill="#F97316"/></svg>
+          </span>
+          <span class="brand__text"><strong>TripMuse</strong><em>AI 先给方案，你来掌控行程</em></span>
+        </a>
+        <p class="footer__note">本项目为个人产品 Demo，依据《TripMuse AI 市内行程搭子｜完整版项目说明书 V1.1》实现。景点、票价与开放时间请以官方信息为准；Demo 不含预订、账号与云端能力。</p>
+      </div>
+      <div class="footer__links">
+        <a href="index.html">运行 Demo</a>
+        <a href="README.md">README</a>
+        <a href="docs/PRD核心功能清单.md">PRD</a>
+        <a href="docs/景点数据结构说明.md">数据说明</a>
+        <a href="docs/面试脚本与问答库.md">面试脚本</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var nodes = [].slice.call(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window)) {
+    nodes.forEach(function (n) { n.classList.add('is-in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  nodes.forEach(function (n) { io.observe(n); });
+
+  var links = [].slice.call(document.querySelectorAll('.nav__links a'));
+  var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        links.forEach(function (a) { a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id); });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
