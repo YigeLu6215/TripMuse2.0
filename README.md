@@ -6,8 +6,6 @@ TripMuse 是一个**纯前端的单城市市内行程助手**。用户填写城�
 
 本项目依据《TripMuse AI 市内行程搭子｜完整版项目说明书 V1.1》实现，交付范围为 **V1.0 Demo**。
 
-
-
 ---
 
 ## 1. 快速开始
@@ -43,11 +41,11 @@ npx serve .
 
 首页表单底部的「大模型 API 配置（OpenAI 兼容）」折叠面板可填写：
 
-| 字段       | 默认值                           | 说明                                   |
-| -------- | ----------------------------- | ------------------------------------ |
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
 | Base URL | `https://api.deepseek.com/v1` | 任何 OpenAI 兼容的 `/chat/completions` 接口 |
-| 模型名称     | `deepseek-chat`               | 对应服务商的模型 ID                          |
-| API Key  | 空                             | 仅保存在本机 LocalStorage                  |
+| 模型名称 | `deepseek-chat` | 对应服务商的模型 ID |
+| API Key | 空 | 仅保存在本机 LocalStorage |
 
 点击「保存配置」后立即生效。配置写入以下 Key：
 
@@ -75,10 +73,10 @@ npx serve .
 
 首页表单底部的「地图服务配置（高德 JS API）」折叠面板可填写：
 
-| 字段                  | 说明                            |
-| ------------------- | ----------------------------- |
-| JS API Key          | 高德开放平台「Web端(JS API)」类型应用的 Key |
-| 安全密钥 securityJsCode | 与 Key 同页获取的安全密钥               |
+| 字段 | 说明 |
+| --- | --- |
+| JS API Key | 高德开放平台「Web端(JS API)」类型应用的 Key |
+| 安全密钥 securityJsCode | 与 Key 同页获取的安全密钥 |
 
 两个字段需要同时填写，仅保存在本机 LocalStorage（`tripmuse_amap_key` / `tripmuse_amap_security`）。配置后可解锁：
 
@@ -94,20 +92,20 @@ npx serve .
 
 顶部导航右侧「登录 / 注册」打开账号面板，先选择登录方式：
 
-| 登录方式      | 说明                                                |
-| --------- | ------------------------------------------------- |
-| 手机号 + 验证码 | 沿用 Supabase 手机号 OTP；需要配置账号服务，未配置时给出可读提示           |
-| 手机号 + 密码  | **本地账号**：首次用某手机号设置密码即创建账号，之后凭「手机号 + 密码」登录，并支持修改密码 |
-| 微信登录      | 仅提供登录入口页（二维码占位），暂未接入微信开放平台                        |
+| 登录方式 | 说明 |
+| --- | --- |
+| 手机号 + 验证码 | 沿用 Supabase 手机号 OTP；需要配置账号服务，未配置时给出可读提示 |
+| 手机号 + 密码 | **本地账号**：首次用某手机号设置密码即创建账号，之后凭「手机号 + 密码」登录，并支持修改密码 |
+| 微信登录 | 仅提供登录入口页（二维码占位），暂未接入微信开放平台 |
 
 同一手机号无论走验证码还是密码，都是同一个账号身份。本地账号只保存加盐哈希（不存明文），保存在本机 `tripmuse_accounts`；登录态保存在 `tripmuse_auth_session`，有效期 30 天。
 
 「手机号 + 验证码」需要在账号面板内展开「账号服务配置（Supabase）」并填写：
 
-| 字段          | 说明                                      |
-| ----------- | --------------------------------------- |
-| Project URL | 形如 `https://xxxx.supabase.co`           |
-| anon key    | Supabase 项目设置 → API → `anon public` key |
+| 字段 | 说明 |
+| --- | --- |
+| Project URL | 形如 `https://xxxx.supabase.co` |
+| anon key | Supabase 项目设置 → API → `anon public` key |
 
 配置保存在本机：`tripmuse_auth_config`；登录会话保存在 `tripmuse_auth_session`。
 
@@ -287,15 +285,15 @@ npx serve .
 
 ### 本地存储
 
-| Key                     | 内容                              |
-| ----------------------- | ------------------------------- |
-| `tripmuse_history`      | 历史行程数组，最多 20 条                  |
-| `tripmuse_api_key`      | API Key                         |
-| `tripmuse_last_form`    | 最近一次表单                          |
-| `tripmuse_llm_config`   | Base URL + 模型名（扩展）              |
-| `tripmuse_auth_config`  | Supabase Project URL + anon key |
-| `tripmuse_auth_session` | 登录会话（本地密码账号或 Supabase OTP）      |
-| `tripmuse_accounts`     | 本地密码账号（手机号 → 加盐哈希，不存明文）         |
+| Key | 内容 |
+| --- | --- |
+| `tripmuse_history` | 历史行程数组，最多 20 条 |
+| `tripmuse_api_key` | API Key |
+| `tripmuse_last_form` | 最近一次表单 |
+| `tripmuse_llm_config` | Base URL + 模型名（扩展） |
+| `tripmuse_auth_config` | Supabase Project URL + anon key |
+| `tripmuse_auth_session` | 登录会话（本地密码账号或 Supabase OTP） |
+| `tripmuse_accounts` | 本地密码账号（手机号 → 加盐哈希，不存明文） |
 
 隐私模式或配额写满时写入失败不会导致页面崩溃，界面会保留提示。
 
